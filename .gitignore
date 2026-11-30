@@ -1,0 +1,14 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.log
+.kotlin/
+reports/
+hs_err_pid*.log
+replay_pid*.log

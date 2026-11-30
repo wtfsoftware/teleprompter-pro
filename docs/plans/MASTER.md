@@ -1,0 +1,24 @@
+# MASTER план — Teleprompter Pro
+
+Трекер этапов (дорожная карта в AGENTS.md §7) и находок. Каждую находку — сюда до конца сессии.
+
+## Этапы
+
+| Этап | Статус | Комментарий |
+|---|---|---|
+| 0. Скаффолд | done 2026-12-01 | Gradle 9.6.0 wrapper, AGP 9.5.3 (built-in Kotlin), compileSdk 37+minor2, targetSdk 37, minSdk 26, Compose BOM 2026.11.01. `assembleDebug` зелёный. |
+| 1. Данные + редактор | in progress | Room(+FTS4), DataStore, Hilt, AMOLED-тема, список+редактор, импорт txt/md/docx + share-интент, тесты парсеров. |
+| 2. Экран суфлёра | todo | |
+| 3. Overlay | todo | |
+| 4. Voice tracking | todo | |
+| 5. Управление | todo | |
+
+## Находки / rows
+
+| Источник | Описание | Оценка |
+|---|---|---|
+| этап 0 | AGP 9.5.3 требует Gradle >= 9.6.0; кэшей 8.2/9.5.0 не хватило, скачан 9.6.0. Закрыто: wrapper 9.6.0. | done |
+| этап 0 | AGP 9 built-in Kotlin: `org.jetbrains.kotlin.android` применять нельзя; KGP через compose-плагин. KSP >= 2.3.10 совместим с built-in Kotlin (fix #2857). Закрыто: правило в AGENTS.md §0. | done |
+| этап 0 | Compose 1.13/androidx-core 1.19 требуют compileSdk >= 37.1; установлена платформа android-37.2 через sdkmanager (JAR-вызов, sdkmanager.bat в SDK отсутствует). Закрыто. | done |
+| этап 0 | Maven Central search API (search.maven.org) таймаутит в этой среде; рабочий путь — `repo1.maven.org/.../maven-metadata.xml` (GET) и `dl.google.com/android/maven2` для androidx. Координаты sherpa-onnx так и не найдены (404 на `com/k2fsa/sherpa/onnx`) — выяснить на этапе 4 из официального README. | open (этап 4) |
+| этап 1 | Версии зафиксированы по maven-metadata 2026-12-01: ksp 2.3.14, room 2.8.5, hilt 2.60.1, hilt-navigation-compose 1.4.0, datastore-preferences 1.3.0, coroutines 1.11.0, junit 4.13.2. | done |
