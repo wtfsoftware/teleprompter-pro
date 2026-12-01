@@ -11,4 +11,8 @@ data class ReadingProfile(
     val mirror: MirrorMode = MirrorMode.NONE,
     val wpm: Int = 130,
     val invert: Boolean = false,
+    /** Высота линии фокуса — доля высоты окна (под разную геометрию стекла). */
+    val cueLine: Float = 0.30f,
+    /** Дыхательная пауза на концах предложений, мс (если нет тега [ПАУЗА]). */
+    val breathMs: Int = 400,
 )
