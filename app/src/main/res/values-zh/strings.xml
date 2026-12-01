@@ -98,4 +98,8 @@
 
     <string name="asr_no_permission">未授予 RECORD_AUDIO 权限</string>
     <string name="asr_no_mic">麦克风不可用</string>
+    <string name="about">关于</string>
+    <string name="about_by">by WTF Software</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="ok">确定</string>
 </resources>

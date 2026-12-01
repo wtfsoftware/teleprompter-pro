@@ -99,4 +99,8 @@
 
     <string name="asr_no_permission">RECORD_AUDIO not granted</string>
     <string name="asr_no_mic">microphone unavailable</string>
+    <string name="about">About</string>
+    <string name="about_by">by WTF Software</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="ok">OK</string>
 </resources>

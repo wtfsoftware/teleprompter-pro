@@ -99,4 +99,8 @@
 
     <string name="asr_no_permission">RECORD_AUDIO не выдан</string>
     <string name="asr_no_mic">микрофон недоступен</string>
+    <string name="about">О приложении</string>
+    <string name="about_by">by WTF Software</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="ok">ОК</string>
 </resources>

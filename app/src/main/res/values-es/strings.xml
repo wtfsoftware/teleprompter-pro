@@ -98,4 +98,8 @@
 
     <string name="asr_no_permission">RECORD_AUDIO no concedido</string>
     <string name="asr_no_mic">micrófono no disponible</string>
+    <string name="about">Acerca de</string>
+    <string name="about_by">by WTF Software</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="ok">Aceptar</string>
 </resources>

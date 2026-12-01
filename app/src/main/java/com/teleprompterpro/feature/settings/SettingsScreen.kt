@@ -1,13 +1,18 @@
 package com.teleprompterpro.feature.settings
 
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.view.KeyEvent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,10 +39,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +56,8 @@ import com.teleprompterpro.domain.control.KeyAction
 import com.teleprompterpro.domain.model.MirrorMode
 import kotlin.math.roundToInt
 
+private const val GITHUB_URL = "https://github.com/wtfsoftware/teleprompter-pro"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -55,6 +66,7 @@ fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var rebinding by remember { mutableStateOf<KeyAction?>(null) }
+    var aboutOpen by remember { mutableStateOf(false) }
 
     val createBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -205,6 +217,10 @@ fun SettingsScreen(
             state.savedMessage?.let { message ->
                 Text(message, color = MaterialTheme.colorScheme.primary)
             }
+
+            TextButton(onClick = { aboutOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.about))
+            }
         }
     }
 
@@ -224,11 +240,55 @@ fun SettingsScreen(
             confirmButton = { TextButton(onClick = { rebinding = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+
+    if (aboutOpen) {
+        val context = LocalContext.current
+        val version = remember { appVersionName(context) }
+        AlertDialog(
+            onDismissRequest = { aboutOpen = false },
+            icon = {
+                Image(
+                    painter = painterResource(R.mipmap.ic_launcher),
+                    contentDescription = null,
+                    modifier = Modifier.size(64.dp),
+                )
+            },
+            title = { Text("Teleprompter Pro") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(stringResource(R.string.about_by))
+                    Text(
+                        stringResource(R.string.about_version, version),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val uriHandler = LocalUriHandler.current
+                    TextButton(onClick = { uriHandler.openUri(GITHUB_URL) }) { Text("GitHub") }
+                }
+            },
+            confirmButton = { TextButton(onClick = { aboutOpen = false }) { Text(stringResource(R.string.ok)) } },
+        )
+    }
 }
 
 /** KEYCODE_DPAD_CENTER -> DPAD_CENTER: короткое имя для списка маппинга. */
 private fun keyName(keyCode: Int): String =
     KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_")
+
+/** versionName установленного пакета; на API < 33 — устаревшая перегрузка без flags. */
+@Suppress("DEPRECATION")
+private fun appVersionName(context: Context): String =
+    (
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }
+    ).versionName ?: ""
 
 @Composable
 private fun LabeledSlider(
