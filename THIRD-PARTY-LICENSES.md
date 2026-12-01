@@ -1,7 +1,7 @@
 # Third-party licenses
 
-Teleprompter Pro is licensed under the PolyForm Noncommercial License 1.0.0
-(see [LICENSE](LICENSE)). Third-party components shipped in this repository
+Teleprompter Pro is licensed under the Source-Available Free Use License
+(No Modification) (see [LICENSE](LICENSE)). Third-party components shipped in this repository
 keep their own licenses, listed below.
 
 ## Sherpa-ONNX (vendored binaries and Kotlin bindings)

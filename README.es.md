@@ -71,9 +71,10 @@ error de carga del modelo y el resto de funciones funciona.
 ## Licencia
 
 © WTF Software. El código y los materiales del repositorio se distribuyen bajo la
-[Licencia PolyForm Noncommercial 1.0.0](LICENSE): estudiar, usar y modificar es
-gratis y solo con fines no comerciales; el uso comercial requiere un acuerdo
-separado con WTF Software.
+[Source-Available Free Use License (No Modification)](LICENSE): usar, ejecutar y
+distribuir copias sin modificar es gratuito, incluso con fines comerciales; el
+código fuente puede estudiarse y auditarse; modificarlo requiere permiso
+escrito previo de WTF Software.
 
 Los componentes de terceros (Sherpa-ONNX, el modelo ASR y las bibliotecas)
 conservan sus propias licencias — ver [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

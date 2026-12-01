@@ -68,8 +68,9 @@ ASR 原生部分的 ABI 为 `arm64-v8a`（所有现代手机）。在无 arm64 �
 ## 许可证
 
 © WTF Software。仓库代码与材料依
-[PolyForm Noncommercial License 1.0.0](LICENSE) 分发：学习、使用与修改
-免费且仅限非商业目的；商业使用需与 WTF Software 另行签订协议。
+[Source-Available Free Use License (No Modification)](LICENSE) 分发：使用、运行与
+分发未经修改的副本免费，包括商业目的；源代码可供审阅与审计；修改须经
+WTF Software 事先书面许可。
 
 第三方组件（Sherpa-ONNX、ASR 模型及各库）保留其各自许可证 —
 见 [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md)。

@@ -7,7 +7,7 @@
 
 - Проект собран (v1.0.0, master), этапы 0-5 дороги закрыты; состояние и находки —
   `docs/plans/MASTER.md`. Git: master + `origin` = github.com/wtfsoftware/teleprompter-pro
-  (public, лицензия PolyForm Noncommercial 1.0.0); релиз v1.0.0 с подписанным APK.
+  (public, лицензия Source-Available Free Use (No Modification)); релиз v1.0.0 с подписанным APK.
   `gradlew.bat` существует и рабочий.
 - `gradle`, `adb`, `sdkmanager` в PATH отсутствуют; Android Studio не установлена.
   При этом SDK содержит `platform-tools\adb.exe`, `emulator\` и образ API 33 x86_64
@@ -124,6 +124,9 @@ beam-splitter стекло), плавающее окно поверх прило
   не вводить.
 - Именованные аргументы в Compose при >3 параметрах; никаких `TODO()` в критических путях;
   после каждого этапа проект собирается.
+- Share-интент объявляет в манифесте каждый принимаемый MIME-тип: необъявленный тип ОС просто не
+  отдаёт приложению (`.docx` терялся без ошибки); импорт всегда показывает результат — при неудаче
+  Toast с причиной и запись в лог, `runCatching` без обработки молча теряет файл.
 
 ## 6. Команды проверки
 

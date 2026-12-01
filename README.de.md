@@ -71,9 +71,10 @@ ehrlich, alle übrigen Funktionen arbeiten.
 ## Lizenz
 
 © WTF Software. Code und Materialien des Repository werden unter der
-[PolyForm Noncommercial License 1.0.0](LICENSE) verteilt: Studieren, Nutzen und
-Ändern ist kostenlos und nur zu nichtkommerziellen Zwecken; kommerzielle Nutzung
-erfordert eine separate Vereinbarung mit WTF Software.
+[Source-Available Free Use License (No Modification)](LICENSE) verteilt: Nutzung,
+Ausführung und Verbreitung unveränderter Kopien sind kostenlos, auch zu
+kommerziellen Zwecken; der Quellcode kann studiert und geprüft werden;
+Änderungen bedürfen der vorherigen schriftlichen Genehmigung von WTF Software.
 
 Drittkomponenten (Sherpa-ONNX, das ASR-Modell und Bibliotheken) bleiben unter
 ihren eigenen Lizenzen — siehe [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
