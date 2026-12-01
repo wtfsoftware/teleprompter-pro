@@ -19,6 +19,8 @@ data class AppSettings(
     val glossary: List<String>,
     /** Маппинг клавиш BT-пульта (HID) на действия. */
     val keyMap: Map<KeyAction, Int> = com.teleprompterpro.domain.control.defaultKeyMap,
+    /** Переопределение профиля по сценарию: id сценария -> имя профиля. */
+    val scriptProfiles: Map<Long, String> = emptyMap(),
 )
 
 /**
@@ -48,6 +50,7 @@ class SettingsStore @Inject constructor(
                 .filter(String::isNotEmpty)
                 .toList(),
             keyMap = KeyMapCodec.decode(prefs[KEY_KEYMAP]),
+            scriptProfiles = decodeScriptProfiles(prefs[KEY_SCRIPT_PROFILES]),
         )
     }
 
@@ -68,11 +71,27 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_KEYMAP] = KeyMapCodec.encode(map) }
     }
 
+    suspend fun setScriptProfile(scriptId: Long, profileName: String) {
+        dataStore.edit { prefs ->
+            val map = decodeScriptProfiles(prefs[KEY_SCRIPT_PROFILES]) + (scriptId to profileName)
+            prefs[KEY_SCRIPT_PROFILES] = map.entries.joinToString("\n") { "${it.key}|${it.value}" }
+        }
+    }
+
     private companion object {
         val KEY_PROFILES = stringPreferencesKey("profiles")
         val KEY_ACTIVE = stringPreferencesKey("activeProfile")
         val KEY_GLOSSARY = stringPreferencesKey("glossary")
         val KEY_KEYMAP = stringPreferencesKey("keyMap")
+        val KEY_SCRIPT_PROFILES = stringPreferencesKey("scriptProfiles")
         val DefaultProfiles = listOf(ReadingProfile(name = "Основной"))
     }
 }
+
+/** Строки "id|имя профиля"; битые строки молча отбрасываются (повреждённый кэш не должен ломать загрузку). */
+internal fun decodeScriptProfiles(raw: String?): Map<Long, String> =
+    raw.orEmpty().lineSequence().mapNotNull { line ->
+        val parts = line.split('|')
+        val name = parts.getOrNull(1) ?: return@mapNotNull null
+        parts[0].toLongOrNull()?.let { it to name }
+    }.toMap()

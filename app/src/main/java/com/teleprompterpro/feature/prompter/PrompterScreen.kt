@@ -215,8 +215,16 @@ fun PrompterScreen(
                     viewModel.onActiveSegment(sc.index)
                 }
                 if (sc.finished) {
-                    playing = false
-                    viewModel.onFinish()
+                    if (state.loop) {
+                        sc.seek(0)
+                        offsetPx.floatValue = 0f
+                        activeIdx = 0
+                        viewModel.onActiveSegment(0)
+                        viewModel.onRestart()
+                    } else {
+                        playing = false
+                        viewModel.onFinish()
+                    }
                 }
                 // Голосовой режим: тишина >=3 с после речи — авто-пауза (§4).
                 if (state.voiceOn && playing && viewModel.silenceMs() >= SilencePauseMs) {
@@ -393,6 +401,17 @@ fun PrompterScreen(
             Text("${profile.wpm}", color = Color(0xFF999999), fontSize = 13.sp)
             TextButton(onClick = { viewModel.onRemote(RemoteCommand.SpeedUp) }) {
                 Text("+", color = Color(0xFFBBBBBB), fontSize = 18.sp)
+            }
+            TextButton(onClick = viewModel::onLoopToggle) {
+                Text(
+                    "LOOP",
+                    color = if (state.loop) Color(0xFF66BB6A) else Color(0xFF888888),
+                    fontSize = 13.sp,
+                )
+            }
+            // Профиль сценария: тап — следующий по кругу, закрепляется за сценарием.
+            TextButton(onClick = viewModel::onProfileNext) {
+                Text(profile.name, color = Color(0xFFBBBBBB), fontSize = 13.sp, maxLines = 1)
             }
             Spacer(Modifier.weight(1f))
             Text(formatTime(state.elapsedSec), color = Color(0xFF999999), fontSize = 14.sp)

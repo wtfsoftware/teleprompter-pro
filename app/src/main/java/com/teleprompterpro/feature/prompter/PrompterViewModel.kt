@@ -37,7 +37,7 @@ import javax.inject.Inject
 class PrompterViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val scripts: ScriptRepository,
-    settingsStore: SettingsStore,
+    private val settingsStore: SettingsStore,
     private val asr: SherpaAsr,
 ) : ViewModel() {
 
@@ -54,6 +54,8 @@ class PrompterViewModel @Inject constructor(
         val voiceStatus: String? = null,
         val playing: Boolean = false,
         val remoteUrl: String? = null,
+        val profiles: List<ReadingProfile> = emptyList(),
+        val loop: Boolean = false,
     )
 
     private val scriptId = savedStateHandle.get<Long>(ARG_ID) ?: 0L
@@ -103,7 +105,9 @@ class PrompterViewModel @Inject constructor(
                 ready = script != null,
                 title = script?.title.orEmpty(),
                 segments = segments,
-                profile = settings.profiles.first { it.name == settings.activeProfileName },
+                profile = settings.profiles.firstOrNull { it.name == settings.scriptProfiles[scriptId] }
+                    ?: settings.profiles.first { it.name == settings.activeProfileName },
+                profiles = settings.profiles,
                 startSegment = activeIndex,
                 remainingSec = remainingSec(),
             )
@@ -140,6 +144,18 @@ class PrompterViewModel @Inject constructor(
         tracker?.resetTo(0)
         pendingAnchor = null
         _state.update { it.copy(elapsedSec = 0, finished = false, remainingSec = remainingSec()) }
+    }
+
+    fun onLoopToggle() = _state.update { it.copy(loop = !it.loop) }
+
+    /** Панель: следующий профиль по кругу — закрепляется за этим сценарием. */
+    fun onProfileNext() {
+        val st = state.value
+        val src = st.profile ?: return
+        if (st.profiles.size < 2) return
+        val next = st.profiles[(st.profiles.indexOf(src) + 1) % st.profiles.size]
+        _state.update { it.copy(profile = next) }
+        viewModelScope.launch { settingsStore.setScriptProfile(scriptId, next.name) }
     }
 
     /** Включённый микрофон голосового режима: запуск/остановка ASR-потока. */
