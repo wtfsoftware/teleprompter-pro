@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -77,6 +78,7 @@ fun ScriptListScreen(
     var menuScriptId by remember { mutableStateOf<Long?>(null) }
 
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val askNotifications =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -96,6 +98,9 @@ fun ScriptListScreen(
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         OverlayService.start(context, id)
+        // Уводим своё UI с переднего плана: текст должен идти поверх чистого экрана,
+        // а не поверх списка этого же приложения.
+        activity?.moveTaskToBack(true)
     }
 
     LaunchedEffect(Unit) {
