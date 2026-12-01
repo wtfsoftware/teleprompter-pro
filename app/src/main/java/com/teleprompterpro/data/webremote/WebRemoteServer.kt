@@ -32,10 +32,14 @@ class WebRemoteServer {
 
     private var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
 
-    /** Пуск на произвольном свободном порту; null — сети нет или уже поднят. */
-    suspend fun start(token: String, sink: Sink): String? {
+    /**
+     * Пуск на произвольном свободном порту (bind всегда 0.0.0.0); null — уже поднят
+     * или нет LAN-адреса для URL. hostIp — шов для JVM-теста/CI: loopback вместо
+     * поиска site-local адреса, bind не зависит от наличия сети на машине.
+     */
+    suspend fun start(token: String, sink: Sink, hostIp: String? = lanIpv4()): String? {
         if (server != null) return null
-        val ip = lanIpv4() ?: return null
+        val ip = hostIp ?: return null
         val started = embeddedServer(CIO, host = "0.0.0.0", port = 0) {
             routing {
                 get("/") {

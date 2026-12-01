@@ -28,9 +28,9 @@ class WebRemoteServerTest {
     @Test
     fun `token guards every endpoint and commands reach the sink`() = runBlocking {
         val server = WebRemoteServer()
-        val started = server.start("SECRETTOKEN", sink)
-        if (started == null) return@runBlocking // тестовой машине нет локальной сети — гейм не проверяем
-        val origin = started.substringBefore("?").substringBeforeLast("/")
+        // hostIp = loopback: bind не зависит от наличия LAN на машине/CI (см. WebRemoteServer.start)
+        val origin = checkNotNull(server.start("SECRETTOKEN", sink, hostIp = "127.0.0.1"))
+            .substringBefore("?").substringBeforeLast("/")
         try {
             assertEquals(401, req("$origin/", "GET").first)
             assertEquals(401, req("$origin/?t=WRONG", "GET").first)
