@@ -72,6 +72,7 @@ fun EditorScreen(
                                 arrayOf(
                                     "text/plain",
                                     "text/markdown",
+                                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                                     "application/octet-stream",
                                 ),
                             )

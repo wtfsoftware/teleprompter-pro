@@ -1,5 +1,8 @@
 package com.teleprompterpro.feature.list
 
+import android.content.Context
+import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teleprompterpro.core.common.SharedIntent
@@ -9,6 +12,7 @@ import com.teleprompterpro.domain.model.Script
 import com.teleprompterpro.domain.repository.FolderRepository
 import com.teleprompterpro.domain.repository.ScriptRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +37,7 @@ class ScriptListViewModel @Inject constructor(
     private val folders: FolderRepository,
     private val importScripts: ImportScripts,
     sharedIntent: SharedIntent,
+    @ApplicationContext private val app: Context,
 ) : ViewModel() {
 
     data class Row(
@@ -85,9 +90,14 @@ class ScriptListViewModel @Inject constructor(
             sharedIntent.flow.collect { intent ->
                 if (intent == null) return@collect
                 sharedIntent.flow.value = null
-                runCatching { importScripts.fromIntent(intent) }
-                    .getOrNull()
-                    ?.let { navChannel.send(NavEvent.OpenScript(it)) }
+                if (!importScripts.isImport(intent)) return@collect
+                try {
+                    importScripts.fromIntent(intent)?.let { navChannel.send(NavEvent.OpenScript(it)) }
+                } catch (e: Exception) {
+                    // Молчаливый провал импорта = «приложение съело файл»; показываем причину.
+                    Log.w("ImportScripts", "import failed", e)
+                    Toast.makeText(app, "Импорт не удался: ${e.message}", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
