@@ -73,8 +73,9 @@ honnêtement l'erreur de chargement du modèle, le reste fonctionne.
 © WTF Software. Le code et les matériaux du dépôt sont distribués sous la licence
 [Source-Available Free Use License (No Modification)](LICENSE) : utiliser, exécuter
 et distribuer des copies non modifiées est gratuit, y compris à des fins
-commerciales ; le code source peut être étudié et audité ; toute modification
-exige une autorisation écrite préalable de WTF Software.
+commerciales ; le code source peut être étudié et audité. Exiger un paiement pour
+des copies ou un accès au logiciel est interdit ; toute modification exige une
+autorisation écrite préalable de WTF Software.
 
 Les composants tiers (Sherpa-ONNX, le modèle ASR et les bibliothèques) restent
 sous leurs propres licences — voir [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

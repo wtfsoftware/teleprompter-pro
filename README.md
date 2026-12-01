@@ -72,8 +72,9 @@ features work.
 © WTF Software. Repository code and materials are distributed under the
 [Source-Available Free Use License (No Modification)](LICENSE): using, running
 and distributing unmodified copies is free, including for commercial purposes;
-the source is open for review, and modifying it requires prior written
-permission from WTF Software.
+the source is open for review and audit. Charging for copies or for access to
+the software is prohibited; modifying it requires prior written permission
+from WTF Software.
 
 Third-party components (Sherpa-ONNX, the ASR model and libraries) stay under
 their own licenses — see [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
