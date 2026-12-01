@@ -44,8 +44,10 @@ interface ScriptDao {
     suspend fun setLastSegment(id: Long, index: Int, now: Long)
 
     /**
-     * FTS4-реливантность: колонку `rank` Room не видит в компилируемом @Query
-     * («no such column: rank»), поэтому запрос сырой, с параметром MATCH.
+     * FTS4: сортировки `rank` как в FTS5 здесь нет (краш «no such column: rank» на планшете),
+     * а идиома rank=matchinfo требует опции таблицы rank=matchinfo, которую Room задать не умеет.
+     * Порядок результатов — updatedAt, как в основном списке. Room не видит JOIN c fts в @Query,
+     * поэтому запрос сырой, с параметром MATCH (вход санитизирован FtsQuery.build).
      */
     @RawQuery
     suspend fun searchRaw(supportQuery: SupportSQLiteQuery): List<ScriptEntity>
@@ -53,7 +55,7 @@ interface ScriptDao {
     suspend fun search(query: String): List<ScriptEntity> = searchRaw(
         SimpleSQLiteQuery(
             "SELECT s.* FROM scripts s JOIN scripts_fts f ON s.id = f.rowid" +
-                " WHERE scripts_fts MATCH ? ORDER BY rank",
+                " WHERE scripts_fts MATCH ? ORDER BY s.updatedAt DESC",
             arrayOf<Any>(query),
         ),
     )
