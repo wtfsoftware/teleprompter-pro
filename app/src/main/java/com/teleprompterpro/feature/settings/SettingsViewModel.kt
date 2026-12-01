@@ -54,6 +54,20 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onActiveSelected(index: Int) = _state.update { it.copy(activeIndex = index) }
+
+    fun onProfileAdd() = _state.update { s ->
+        val src = s.profiles.getOrNull(s.activeIndex) ?: return@update s
+        val used = s.profiles.map { it.name }.toSet()
+        val name = generateSequence(1) { it + 1 }.map { "Профиль $it" }.first { it !in used }
+        s.copy(profiles = s.profiles + src.copy(name = name), activeIndex = s.profiles.size)
+    }
+
+    fun onProfileRemove() = _state.update { s ->
+        if (s.profiles.size < 2) return@update s
+        val profiles = s.profiles.filterIndexed { i, _ -> i != s.activeIndex }
+        s.copy(profiles = profiles, activeIndex = s.activeIndex.coerceAtMost(profiles.lastIndex))
+    }
+
     fun onNameChange(name: String) = updateActive { it.copy(name = name) }
     fun onFontSizeChange(sp: Float) = updateActive { it.copy(fontSizeSp = sp) }
     fun onLineSpacingChange(value: Float) = updateActive { it.copy(lineSpacing = value) }

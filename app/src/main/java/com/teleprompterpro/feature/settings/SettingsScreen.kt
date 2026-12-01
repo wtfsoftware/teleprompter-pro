@@ -10,6 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -78,6 +80,14 @@ fun SettingsScreen(
                         onClick = { viewModel.onActiveSelected(index) },
                         label = { Text(p.name) },
                     )
+                }
+                IconButton(onClick = viewModel::onProfileAdd) {
+                    Icon(Icons.Default.Add, contentDescription = "Добавить профиль")
+                }
+                if (state.profiles.size > 1) {
+                    IconButton(onClick = viewModel::onProfileRemove) {
+                        Icon(Icons.Default.Delete, contentDescription = "Удалить профиль")
+                    }
                 }
             }
             OutlinedTextField(
