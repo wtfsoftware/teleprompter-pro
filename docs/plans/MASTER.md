@@ -7,7 +7,7 @@
 | Этап | Статус | Комментарий |
 |---|---|---|
 | 0. Скаффолд | done 2026-12-01 | Gradle 9.6.0 wrapper, AGP 9.5.3 (built-in Kotlin), compileSdk 37+minor2, targetSdk 37, minSdk 26, Compose BOM 2026.11.01. `assembleDebug` зелёный. |
-| 1. Данные + редактор | in progress | Room(+FTS4), DataStore, Hilt, AMOLED-тема, список+редактор, импорт txt/md/docx + share-интент, тесты парсеров. |
+| 1. Данные + редактор | done 2026-12-01 | Room(+FTS4 RawQuery), DataStore, Hilt, AMOLED-тема, список+редактор+настройки, импорт txt/md/docx + share-интент. 22 юнит-теста зелёные, assembleDebug зелёный. |
 | 2. Экран суфлёра | todo | |
 | 3. Overlay | todo | |
 | 4. Voice tracking | todo | |
@@ -22,3 +22,10 @@
 | этап 0 | Compose 1.13/androidx-core 1.19 требуют compileSdk >= 37.1; установлена платформа android-37.2 через sdkmanager (JAR-вызов, sdkmanager.bat в SDK отсутствует). Закрыто. | done |
 | этап 0 | Maven Central search API (search.maven.org) таймаутит в этой среде; рабочий путь — `repo1.maven.org/.../maven-metadata.xml` (GET) и `dl.google.com/android/maven2` для androidx. Координаты sherpa-onnx так и не найдены (404 на `com/k2fsa/sherpa/onnx`) — выяснить на этапе 4 из официального README. | open (этап 4) |
 | этап 1 | Версии зафиксированы по maven-metadata 2026-12-01: ksp 2.3.14, room 2.8.5, hilt 2.60.1, hilt-navigation-compose 1.4.0, datastore-preferences 1.3.0, coroutines 1.11.0, junit 4.13.2. | done |
+| этап 1 | Room не компилирует `ORDER BY rank` в @Query к FTS4-таблице («no such column: rank» — rank есть только в рантайме SQLite). Поиск через @RawQuery + SimpleSQLiteQuery с параметром MATCH. Закрыто тестом зелёной сборкой. | done |
+| этап 1 | datastore-preferences 1.3.0 НЕ содержит stringListPreferencesKey/stringSet-аналогов для списков с порядком (проверено javap-инвентаризацией классов библиотеки). Списки сериализуются одной строкой через '\n' (ProfileCodec уже валидирует каждую строку). | done |
+| этап 1 | material-icons заморожен Google на 1.7.8 и выведен из состава Compose BOM — базовые `Icons.*` требуют явной зависимости material-icons-core:1.7.8. В базовом наборе НЕТ Save/CreateNewFolder — использованы Done/Create. | done |
+| этап 1 | coroutines 1.11: `Channel.BUFFER` как аргумент конструктора канала не компилируется — вместимость задавать литералом (capacity = 64). | done |
+| этап 1 | Опровергнуто: префиксный `*` в FTS4 строит запрос ПРАВИЛЬНО вне кавычки (`"токен"*`, см. fts3query — wildcard после строки); первоначальный тест ожидал `"токен*"` и был красным по вине теста, не кода. Тест исправлен. | done |
+| этап 1 | DocxParser не разворачивал `&amp;` (красный тест зафиксирован до фикса, зелёный после; `&amp;` декодируется последним, чтобы `&amp;lt;` оставался литералом). | done |
+| этап 1 | Мутационный гейт (PIT) неприменим к Android-модулю: pitest-gradle не поддерживает AGP-модули, mutmut — только Python. Апстрим-путь: вынести чистые функции (ParseTags/FtsQuery/DocxParser/ProfileCodec/ImportFiles) в отдельный Kotlin/JVM-модуль и гонять PIT на нём. Требует решения пользователя (конфликт с «один Gradle-модуль» в AGENTS.md §3). | open (решение) |

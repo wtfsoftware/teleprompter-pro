@@ -1,0 +1,244 @@
+package com.teleprompterpro.feature.list
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teleprompterpro.domain.model.Folder
+import java.text.DateFormat
+import java.util.Date
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScriptListScreen(
+    onOpenScript: (Long) -> Unit,
+    onOpenSettings: () -> Unit,
+    viewModel: ScriptListViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var deleteScriptId by remember { mutableStateOf<Long?>(null) }
+    var deleteFolderId by remember { mutableStateOf<Long?>(null) }
+    var showFolderDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.navEvents.collect { event ->
+            when (event) {
+                is ScriptListViewModel.NavEvent.OpenScript -> onOpenScript(event.id)
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Teleprompter Pro") },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = viewModel::onCreateScript) {
+                Icon(Icons.Default.Add, contentDescription = "Новый сценарий")
+            }
+        },
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding)) {
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                placeholder = { Text("Поиск по всем сценариям") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+            )
+            FolderChips(
+                folders = state.folders,
+                activeFolderId = state.activeFolderId,
+                onSelect = viewModel::onFolderSelected,
+                onAdd = { showFolderDialog = true },
+                onDelete = { deleteFolderId = it },
+            )
+            if (state.rows.isEmpty() && state.loaded) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Нет сценариев", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                items(state.rows, key = { it.id }) { row ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .clickable { onOpenScript(row.id) }
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(row.title, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = buildString {
+                                        append(DateFormat.getDateInstance().format(Date(row.updatedAt)))
+                                        row.folderName?.let { append(" · $it") }
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            IconButton(onClick = { deleteScriptId = row.id }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Удалить")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    deleteScriptId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { deleteScriptId = null },
+            title = { Text("Удалить сценарий?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.onDeleteScript(id)
+                    deleteScriptId = null
+                }) { Text("Удалить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteScriptId = null }) { Text("Отмена") }
+            },
+        )
+    }
+
+    deleteFolderId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { deleteFolderId = null },
+            title = { Text("Удалить папку?") },
+            text = { Text("Сценарии из неё останутся без папки.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.onDeleteFolder(id)
+                    deleteFolderId = null
+                }) { Text("Удалить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteFolderId = null }) { Text("Отмена") }
+            },
+        )
+    }
+
+    if (showFolderDialog) {
+        var name by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showFolderDialog = false },
+            title = { Text("Новая папка") },
+            text = {
+                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (name.isNotBlank()) viewModel.onCreateFolder(name.trim())
+                        showFolderDialog = false
+                    },
+                ) { Text("Создать") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFolderDialog = false }) { Text("Отмена") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun FolderChips(
+    folders: List<Folder>,
+    activeFolderId: Long?,
+    onSelect: (Long?) -> Unit,
+    onAdd: () -> Unit,
+    onDelete: (Long) -> Unit,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        item {
+            FilterChip(
+                selected = activeFolderId == null,
+                onClick = { onSelect(null) },
+                label = { Text("Все") },
+            )
+        }
+        items(folders, key = { it.id }) { folder ->
+            FilterChip(
+                selected = activeFolderId == folder.id,
+                onClick = { onSelect(folder.id) },
+                label = { Text(folder.name) },
+            )
+        }
+        if (activeFolderId != null) {
+            item {
+                FilterChip(
+                    selected = false,
+                    onClick = { onDelete(activeFolderId) },
+                    label = { Text("Удалить папку") },
+                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                )
+            }
+        }
+        item {
+            FilterChip(
+                selected = false,
+                onClick = onAdd,
+                label = { Text("+ папка") },
+                leadingIcon = { Icon(Icons.Default.Create, contentDescription = null) },
+            )
+        }
+    }
+}
