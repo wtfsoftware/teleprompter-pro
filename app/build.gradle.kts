@@ -1,5 +1,7 @@
 import java.util.Properties
 
+val appVersion = "1.0.0"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -35,7 +37,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 3
-        versionName = "1.0.0"
+        versionName = appVersion
     }
 
     buildTypes {
@@ -54,6 +56,13 @@ android {
 
     buildFeatures {
         compose = true
+    }
+}
+
+// Релизный артефакт называется продуктом, а не generic app-release.apk.
+androidComponents {
+    onVariants(selector().withName("release")) { variant ->
+        variant.outputs.forEach { it.outputFileName.set("teleprompter-pro-$appVersion.apk") }
     }
 }
 
