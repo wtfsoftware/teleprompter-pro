@@ -133,6 +133,9 @@ beam-splitter стекло), плавающее окно поверх прило
 .\gradlew.bat assembleDebug
 .\gradlew.bat assembleRelease     # подписан при наличии keystore.properties (см. README)
 ```
+Прогон e2e на планшете ставит подписанный RELEASE APK: `adb install -r` debug-сборки
+поверх него падает с INSTALL_FAILED_UPDATE_INCOMPATIBLE (подписи разные) — изменения для
+устройства собирать и проверять через `assembleRelease`.
 
 ## 7. Дорожная карта (этапы последовательные, сборка после каждого)
 
