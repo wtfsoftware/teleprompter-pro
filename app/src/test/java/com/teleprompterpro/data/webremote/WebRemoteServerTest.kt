@@ -34,14 +34,20 @@ class WebRemoteServerTest {
         try {
             assertEquals(401, req("$origin/", "GET").first)
             assertEquals(401, req("$origin/?t=WRONG", "GET").first)
-            assertEquals(200, req("$origin/?t=SECRETTOKEN", "GET").first)
-            val panel = req("$origin/?t=SECRETTOKEN", "GET").second
+            assertEquals(200, req("$origin/?t=SECRETTOKEN", "GET", "ru").first)
+            val panel = req("$origin/?t=SECRETTOKEN", "GET", "ru").second
             assertTrue(panel.contains("Пульт"))
             // Кнопки шага по сегментам: вёрстка панели обязана дёргать команды prev/next.
             assertTrue(panel.contains("Назад"))
             assertTrue(panel.contains("Вперёд"))
             assertTrue(panel.contains("prev"))
             assertTrue(panel.contains("next"))
+            // Язык — по Accept-Language; неизвестный подтег даёт английский (values/ — дефолт).
+            val panelEn = req("$origin/?t=SECRETTOKEN", "GET", "xx").second
+            assertTrue(panelEn.contains("Prompter remote"))
+            assertTrue(panelEn.contains("Back"))
+            assertTrue(!panelEn.contains("Назад"))
+            assertEquals("нужен токен", req("$origin/?t=WRONG", "GET", "ru").second)
             assertEquals(401, req("$origin/api/state?t=WRONG", "GET").first)
             assertEquals("""{"playing":false,"wpm":130,"active":0,"labels":[]}""", req("$origin/api/state?t=SECRETTOKEN", "GET").second)
             assertEquals(400, req("$origin/api/cmd?t=SECRETTOKEN&cmd=nope", "POST").first)
@@ -64,13 +70,14 @@ class WebRemoteServerTest {
         }
     }
 
-    private fun req(rawUrl: String, method: String): Pair<Int, String> {
+    private fun req(rawUrl: String, method: String, lang: String? = null): Pair<Int, String> {
         val u = URL(rawUrl)
         val local = URL("http", "127.0.0.1", u.port, u.file)
         val connection = local.openConnection() as HttpURLConnection
         connection.requestMethod = method
         connection.connectTimeout = 5_000
         connection.readTimeout = 5_000
+        if (lang != null) connection.setRequestProperty("Accept-Language", lang)
         if (method == "POST") {
             connection.doOutput = true
             connection.outputStream.use { it.flush() }

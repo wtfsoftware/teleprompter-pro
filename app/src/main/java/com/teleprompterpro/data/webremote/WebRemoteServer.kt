@@ -43,11 +43,12 @@ class WebRemoteServer {
         val started = embeddedServer(CIO, host = "0.0.0.0", port = 0) {
             routing {
                 get("/") {
+                    val ui = panelUi(call.request.headers["Accept-Language"])
                     if (!tokenOk(call.request.queryParameters["t"], token)) {
-                        call.respondText("нужен токен", status = HttpStatusCode.Unauthorized)
+                        call.respondText(ui.tokenRequired, status = HttpStatusCode.Unauthorized)
                         return@get
                     }
-                    call.respondText(PANEL_HTML, ContentType.Text.Html)
+                    call.respondText(panelHtml(ui), ContentType.Text.Html)
                 }
                 get("/api/state") {
                     if (!tokenOk(call.request.queryParameters["t"], token)) {
@@ -66,7 +67,10 @@ class WebRemoteServer {
                         call.request.queryParameters["i"],
                     )
                     if (cmd == null) {
-                        call.respondText("неизвестная команда", status = HttpStatusCode.BadRequest)
+                        call.respondText(
+                            panelUi(call.request.headers["Accept-Language"]).unknownCmd,
+                            status = HttpStatusCode.BadRequest,
+                        )
                     } else {
                         sink.onCommand(cmd)
                         call.respondText("ok")
@@ -96,10 +100,50 @@ internal fun lanIpv4(): String? = NetworkInterface.getNetworkInterfaces().asSequ
     .firstOrNull { it.isSiteLocalAddress }
     ?.hostAddress
 
-private val PANEL_HTML = """
-<!doctype html><html lang=ru><head><meta charset=utf-8>
+/** Все подписи панели одной локали; подставляются в шаблон по Accept-Language. */
+internal data class PanelUi(
+    val lang: String,
+    val title: String,
+    val pause: String,
+    val play: String,
+    val prev: String,
+    val next: String,
+    val restart: String,
+    val wpm: String,
+    val error: String,
+    val tokenRequired: String,
+    val unknownCmd: String,
+)
+
+private val PANELS = mapOf(
+    "ru" to PanelUi("ru", "Пульт суфлёра", "Пауза", "Пуск", "Назад", "Вперёд", "Заново", "сл/мин", "ошибка ", "нужен токен", "неизвестная команда"),
+    "en" to PanelUi("en", "Prompter remote", "Pause", "Play", "Back", "Forward", "Restart", "wpm", "error ", "token required", "unknown command"),
+    "es" to PanelUi("es", "Control del teleprompter", "Pausa", "Iniciar", "Atrás", "Adelante", "De nuevo", "ppm", "error ", "se necesita token", "comando desconocido"),
+    "fr" to PanelUi("fr", "Télécommande du prompteur", "Pause", "Démarrer", "Retour", "Avancer", "Reprendre", "mpm", "erreur ", "token requis", "commande inconnue"),
+    "de" to PanelUi("de", "Teleprompter-Fernbedienung", "Pause", "Start", "Zurück", "Vor", "Neu starten", "WPM", "Fehler ", "Token erforderlich", "unbekannter Befehl"),
+    "zh" to PanelUi("zh", "提词器遥控器", "暂停", "开始", "上一段", "下一段", "重新开始", "词/分", "错误 ", "需要令牌", "未知命令"),
+)
+
+/** Primary subtag Accept-Language; неизвестный язык — английский (дефолт values/). */
+internal fun panelUi(acceptLanguage: String?): PanelUi =
+    acceptLanguage?.substringBefore(',')?.trim()?.substringBefore('-')?.lowercase()
+        ?.let(PANELS::get) ?: PANELS.getValue("en")
+
+internal fun panelHtml(ui: PanelUi): String = PANEL_TEMPLATE
+    .replace("@@lang@@", ui.lang)
+    .replace("@@title@@", ui.title)
+    .replace("@@pause@@", ui.pause)
+    .replace("@@play@@", ui.play)
+    .replace("@@prev@@", ui.prev)
+    .replace("@@next@@", ui.next)
+    .replace("@@restart@@", ui.restart)
+    .replace("@@wpm@@", ui.wpm)
+    .replace("@@error@@", ui.error)
+
+private val PANEL_TEMPLATE = """
+<!doctype html><html lang=@@lang@@><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Пульт суфлёра</title><style>
+<title>@@title@@</title><style>
 body{background:#000;color:#eee;font:16px system-ui;margin:12px}
 button{background:#1c1c1e;color:#eee;border:1px solid #444;border-radius:10px;padding:14px 18px;margin:4px;font-size:16px}
 #seg button{display:block;width:100%;text-align:left;margin:6px 0}
@@ -107,16 +151,17 @@ button{background:#1c1c1e;color:#eee;border:1px solid #444;border-radius:10px;pa
 </style></head><body>
 <div id=bar></div><div id=seg></div>
 <script>
+const L={pause:'@@pause@@',play:'@@play@@',prev:'@@prev@@',next:'@@next@@',restart:'@@restart@@',wpm:'@@wpm@@',error:'@@error@@'};
 const t=new URLSearchParams(location.search).get('t')||'';
-async function cmd(c,i){const r=await fetch('/api/cmd?t='+t+'&cmd='+c+(i!=null?'&i='+i:''),{method:'POST'});if(!r.ok)alert('ошибка '+r.status)}
+async function cmd(c,i){const r=await fetch('/api/cmd?t='+t+'&cmd='+c+(i!=null?'&i='+i:''),{method:'POST'});if(!r.ok)alert(L.error+r.status)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function poll(){try{
 const s=await (await fetch('/api/state?t='+t)).json();
 document.getElementById('bar').innerHTML=
-'<button onclick="cmd(\'toggle\')">'+(s.playing?'Пауза':'Пуск')+'</button>'+
-'<button onclick="cmd(\'prev\')">Назад</button><button onclick="cmd(\'next\')">Вперёд</button>'+
+'<button onclick="cmd(\'toggle\')">'+(s.playing?L.pause:L.play)+'</button>'+
+'<button onclick="cmd(\'prev\')">'+L.prev+'</button><button onclick="cmd(\'next\')">'+L.next+'</button>'+
 '<button onclick="cmd(\'down\')">-</button><button onclick="cmd(\'up\')">+</button>'+
-'<button onclick="cmd(\'restart\')">Заново</button><span> '+s.wpm+' сл/мин</span>';
+'<button onclick="cmd(\'restart\')">'+L.restart+'</button><span> '+s.wpm+' '+L.wpm+'</span>';
 document.getElementById('seg').innerHTML=s.labels.map((l,i)=>
 '<button class="'+(i===s.active?'act':'')+'" onclick="cmd(\'jump\','+i+')">'+(i+1)+'. '+esc(l)+'</button>').join('');
 }catch(e){}}
