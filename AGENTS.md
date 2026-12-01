@@ -6,8 +6,9 @@
 ## 0. Состояние и toolchain (проверено 2026-12-01)
 
 - Проект собран (v1.0.0, master), этапы 0-5 дороги закрыты; состояние и находки —
-  `docs/plans/MASTER.md`. Git: только локальный master, remote нет — push требует
-  явного решения. `gradlew.bat` существует и рабочий.
+  `docs/plans/MASTER.md`. Git: master + `origin` = github.com/wtfsoftware/teleprompter-pro
+  (public, лицензия PolyForm Noncommercial 1.0.0); релиз v1.0.0 с подписанным APK.
+  `gradlew.bat` существует и рабочий.
 - `gradle`, `adb`, `sdkmanager` в PATH отсутствуют; Android Studio не установлена.
   При этом SDK содержит `platform-tools\adb.exe`, `emulator\` и образ API 33 x86_64
   (AVD `SparkleX86`), WHPX usable — headless смоук на эмуляторе возможен полными путями.
