@@ -114,4 +114,52 @@ class PrompterScrollTest {
         assertEquals(0, wordCount("   \n "))
         assertEquals(3, wordCount(" раз  два \t три\n"))
     }
+
+    @Test
+    fun `voice target chases at boost speed then reverts to normal`() {
+        val s = scroll()
+        s.setVoiceTarget(2)
+        // Норма 20 px/с; в догонке 2.5x => 50 px/с.
+        assertEquals(PrompterScroll.Tick.MOVED, s.advance(1_000f, 120))
+        assertEquals(50f, s.pos, 1e-4f)
+        s.advance(3_000f, 120) // pos=200 — цель достигнута
+        val atTarget = s.pos
+        s.advance(1_000f, 120)
+        assertEquals(atTarget + 20f, s.pos, 1e-4f)
+    }
+
+    @Test
+    fun `chase skips pauses at segment boundaries`() {
+        val s = scroll(pauses = listOf(0, 1_500, 0))
+        s.setVoiceTarget(2)
+        assertEquals(PrompterScroll.Tick.SEGMENT, s.advance(3_000f, 120)) // pos=150 >= 100
+        assertEquals(1, s.index)
+        assertEquals(PrompterScroll.Tick.MOVED, s.advance(100f, 120)) // без PAUSED
+    }
+
+    @Test
+    fun `voice target at current position is a no-op`() {
+        val s = scroll()
+        s.setVoiceTarget(0) // tops[0]=0, pos>=0 -> цель снимается на первом кадре
+        s.advance(1_000f, 120)
+        assertEquals(20f, s.pos, 1e-4f)
+    }
+
+    @Test
+    fun `seek clears the voice target`() {
+        val s = scroll()
+        s.setVoiceTarget(2)
+        s.seek(2)
+        s.advance(1_000f, 120)
+        assertEquals(220f, s.pos, 1e-4f) // обычная скорость, не 2.5x
+    }
+
+    @Test
+    fun `clearing the voice target stops the chase`() {
+        val s = scroll()
+        s.setVoiceTarget(2)
+        s.clearVoiceTarget()
+        s.advance(1_000f, 120)
+        assertEquals(20f, s.pos, 1e-4f) // обычная скорость, не 2.5x
+    }
 }

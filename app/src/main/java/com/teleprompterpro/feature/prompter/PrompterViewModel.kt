@@ -1,15 +1,20 @@
 package com.teleprompterpro.feature.prompter
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teleprompterpro.data.asr.AsrEvent
+import com.teleprompterpro.data.asr.SherpaAsr
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.domain.model.ReadingProfile
+import com.teleprompterpro.domain.prompter.SegmentTracker
 import com.teleprompterpro.domain.prompter.wordCount
 import com.teleprompterpro.domain.repository.ScriptRepository
 import com.teleprompterpro.domain.text.ParseTags
 import com.teleprompterpro.domain.text.Segment
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +29,7 @@ class PrompterViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val scripts: ScriptRepository,
     settingsStore: SettingsStore,
+    private val asr: SherpaAsr,
 ) : ViewModel() {
 
     data class UiState(
@@ -35,6 +41,8 @@ class PrompterViewModel @Inject constructor(
         val elapsedSec: Int = 0,
         val remainingSec: Int? = null,
         val finished: Boolean = false,
+        val voiceOn: Boolean = false,
+        val voiceStatus: String? = null,
     )
 
     private val scriptId = savedStateHandle.get<Long>(ARG_ID) ?: 0L
@@ -47,11 +55,18 @@ class PrompterViewModel @Inject constructor(
     private var playing = false
     private var activeIndex = 0
 
+    private var glossary = emptyList<String>()
+    private var tracker: SegmentTracker? = null
+    private var voiceJob: Job? = null
+    private var lastVoiceMs = 0L
+    private var pendingAnchor: Int? = null
+
     init {
         viewModelScope.launch {
             val script = scripts.byId(scriptId)
             val settings = settingsStore.settings.first()
             val segments = script?.let { ParseTags.parse(it.body) }.orEmpty()
+            glossary = settings.glossary
             wordsFrom = IntArray(segments.size + 1).also { sums ->
                 for (i in segments.lastIndex downTo 0) {
                     sums[i] = sums[i + 1] + wordCount(segments[i].text)
@@ -62,6 +77,8 @@ class PrompterViewModel @Inject constructor(
             } else {
                 script.lastSegmentIndex.coerceIn(0, segments.lastIndex)
             }
+            tracker = SegmentTracker(segments.map { it.text }, glossary)
+                .apply { resetTo(activeIndex) }
             _state.value = UiState(
                 ready = script != null,
                 title = script?.title.orEmpty(),
@@ -94,11 +111,65 @@ class PrompterViewModel @Inject constructor(
 
     fun onFinish() {
         playing = false
+        voiceJob?.cancel()
         _state.update { it.copy(finished = true, remainingSec = 0) }
     }
 
     fun onRestart() {
+        tracker?.resetTo(0)
+        pendingAnchor = null
         _state.update { it.copy(elapsedSec = 0, finished = false, remainingSec = remainingSec()) }
+    }
+
+    /** Включённый микрофон голосового режима: запуск/остановка ASR-потока. */
+    fun setVoice(enabled: Boolean) {
+        if (enabled == state.value.voiceOn) return
+        voiceJob?.cancel()
+        voiceJob = null
+        if (!enabled) {
+            _state.update { it.copy(voiceOn = false, voiceStatus = null) }
+            return
+        }
+        lastVoiceMs = 0L
+        _state.update { it.copy(voiceOn = true, voiceStatus = null) }
+        voiceJob = viewModelScope.launch {
+            asr.start(glossary).collect { event ->
+                when (event) {
+                    is AsrEvent.Failure -> {
+                        _state.update { it.copy(voiceOn = false, voiceStatus = "Голос недоступен: ${event.cause}") }
+                    }
+                    is AsrEvent.Hypothesis -> {
+                        val now = SystemClock.elapsedRealtime()
+                        if (event.voiced) lastVoiceMs = now
+                        if (event.text.isNotBlank()) {
+                            tracker?.offer(event.text, now)?.let { pendingAnchor = it }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Экран забирает якорь раз в кадр — промптер догоняет его без скачка. */
+    fun takeVoiceTarget(): Int? = pendingAnchor.also { pendingAnchor = null }
+
+    /** Оценка темпа речи (WPM) или null — тогда используется WPM профиля. */
+    fun voiceWpm(): Int? = if (state.value.voiceOn) tracker?.estimatedWpm else null
+
+    /** Тишина с последней речи, мс; 0 пока речи не было вовсе (не паузим старт). */
+    fun silenceMs(): Long {
+        if (lastVoiceMs == 0L) return 0L
+        return SystemClock.elapsedRealtime() - lastVoiceMs
+    }
+
+    /** Тап по сегменту — ручной якорь поверх распознавания (§4). */
+    fun onManualAnchor(index: Int) {
+        tracker?.resetTo(index)
+        pendingAnchor = null
+    }
+
+    fun voiceUnavailable(cause: String) {
+        _state.update { it.copy(voiceOn = false, voiceStatus = cause) }
     }
 
     /** Сохраняется позиция на смену сегмента и при выходе с экрана (см. DisposableEffect в Screen). */

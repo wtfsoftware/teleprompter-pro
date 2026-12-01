@@ -1,7 +1,11 @@
 package com.teleprompterpro.feature.prompter
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.view.WindowManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +50,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -53,6 +59,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teleprompterpro.domain.model.MirrorMode
@@ -73,6 +80,11 @@ fun PrompterScreen(
     viewModel: PrompterViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.setVoice(true) else viewModel.voiceUnavailable("Нет разрешения на микрофон")
+    }
 
     val view = LocalView.current
     DisposableEffect(Unit) {
@@ -168,7 +180,12 @@ fun PrompterScreen(
                 val dt = if (lastFrame == 0L) 0f else ((t - lastFrame) / 1_000_000f).coerceAtMost(50f)
                 lastFrame = t
                 val sc = scroll.value ?: return@withFrameNanos
-                sc.advance(dt, profile.wpm)
+                if (state.voiceOn) {
+                    viewModel.takeVoiceTarget()?.let { sc.setVoiceTarget(it) }
+                } else {
+                    sc.clearVoiceTarget()
+                }
+                sc.advance(dt, viewModel.voiceWpm() ?: profile.wpm)
                 offsetPx.floatValue = sc.pos
                 if (sc.index != activeIdx) {
                     activeIdx = sc.index
@@ -177,6 +194,11 @@ fun PrompterScreen(
                 if (sc.finished) {
                     playing = false
                     viewModel.onFinish()
+                }
+                // Голосовой режим: тишина >=3 с после речи — авто-пауза (§4).
+                if (state.voiceOn && playing && viewModel.silenceMs() >= SilencePauseMs) {
+                    playing = false
+                    viewModel.onPlayingChanged(false)
                 }
             }
         }
@@ -217,7 +239,18 @@ fun PrompterScreen(
                     text = segment.text,
                     style = textStyle,
                     color = if (i == activeIdx) Color.White else Color(0xFF555555),
-                    modifier = Modifier.onGloballyPositioned { c ->
+                    modifier = Modifier
+                        .clickable(enabled = countdown == 0 && !state.finished) {
+                            // Тап по сегменту — ручной якорь поверх распознавания (§4).
+                            scroll.value?.let {
+                                it.seek(i)
+                                offsetPx.floatValue = it.pos
+                            }
+                            activeIdx = i
+                            viewModel.onActiveSegment(i)
+                            viewModel.onManualAnchor(i)
+                        }
+                        .onGloballyPositioned { c ->
                         val y = c.positionInParent().y
                         val h = c.size.height.toFloat()
                         if (tops[i] != y || heights[i] != h) {
@@ -261,10 +294,32 @@ fun PrompterScreen(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = "Сначала", tint = Color.White)
             }
+            TextButton(
+                onClick = {
+                    if (state.voiceOn) {
+                        viewModel.setVoice(false)
+                    } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                    ) {
+                        viewModel.setVoice(true)
+                    } else {
+                        micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+            ) {
+                Text(
+                    "MIC",
+                    color = if (state.voiceOn) Color(0xFF66BB6A) else Color(0xFF888888),
+                    fontSize = 13.sp,
+                )
+            }
             Spacer(Modifier.weight(1f))
             Text(formatTime(state.elapsedSec), color = Color(0xFF999999), fontSize = 14.sp)
             state.remainingSec?.let {
                 Text(" · ~${formatTime(it)}", color = Color(0xFF666666), fontSize = 14.sp)
+            }
+            state.voiceStatus?.let {
+                Text(" · $it", color = Color(0xFFE57373), fontSize = 12.sp)
             }
         }
 
@@ -302,6 +357,8 @@ fun PrompterScreen(
         }
     }
 }
+
+private const val SilencePauseMs = 3_000L
 
 private fun formatTime(sec: Int): String = "%d:%02d".format(sec / 60, sec % 60)
 

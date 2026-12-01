@@ -33,6 +33,7 @@ class PrompterScroll(
     var finished = false
         private set
     private var pauseLeftMs = 0f
+    private var voiceTarget = -1
 
     /** Прыжок к сегменту (ручной якорь, рестарт, продолжение с позиции). */
     fun seek(segmentIndex: Int) {
@@ -40,12 +41,28 @@ class PrompterScroll(
         pos = tops[index]
         finished = false
         pauseLeftMs = 0f
+        voiceTarget = -1
+    }
+
+    /**
+     * Голосовой режим: цель — сегмент якоря. Текст догоняет её ускоренно
+     * без телепорта; дыхательные паузы пропускаются (ведущий говорит).
+     */
+    fun setVoiceTarget(segmentIndex: Int) {
+        voiceTarget = segmentIndex.coerceIn(0, tops.lastIndex)
+    }
+
+    /** Голосовой режим выключили — погонка прекращается немедленно. */
+    fun clearVoiceTarget() {
+        voiceTarget = -1
     }
 
     /** Один кадр: dtMs — миллисекунд с прошлого кадра, wpm — базовая скорость профиля. */
     fun advance(dtMs: Float, wpm: Int): Tick {
         if (finished) return Tick.FINISHED
-        if (pauseLeftMs > 0f) {
+        if (voiceTarget in tops.indices && pos >= tops[voiceTarget]) voiceTarget = -1
+        val chasing = voiceTarget in tops.indices
+        if (pauseLeftMs > 0f && !chasing) {
             pauseLeftMs -= dtMs
             return Tick.PAUSED
         }
@@ -55,12 +72,17 @@ class PrompterScroll(
             } else {
                 0f
             }
-            val pxPerSec = (wpm.coerceAtLeast(1) * speedFactors[index] / 60f) * pxPerWord
+            var pxPerSec = (wpm.coerceAtLeast(1) * speedFactors[index] / 60f) * pxPerWord
+            if (chasing) pxPerSec *= ChaseFactor
             pos += pxPerSec * dtMs / 1000f
         }
         if (index < tops.lastIndex && pos >= tops[index + 1]) {
             index += 1
-            pauseLeftMs = (if (pauseBeforeMs[index] > 0) pauseBeforeMs[index] else breathMs).toFloat()
+            pauseLeftMs = if (chasing) {
+                0f
+            } else {
+                (if (pauseBeforeMs[index] > 0) pauseBeforeMs[index] else breathMs).toFloat()
+            }
             return Tick.SEGMENT
         }
         if (pos >= contentHeight) {
@@ -70,6 +92,9 @@ class PrompterScroll(
         return Tick.MOVED
     }
 }
+
+/** Множитель скорости при догонке голосового якоря. */
+private const val ChaseFactor = 2.5f
 
 private val WordSplit = Regex("\\s+")
 

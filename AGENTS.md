@@ -73,9 +73,13 @@ beam-splitter стекло), плавающее окно поверх прило
 - Room: `Script` (title, plain-text body с тегами, lastSegmentIndex), `Folder`, FTS4-индекс
   по body. Истории версий нет.
 - Preferences DataStore (**не Proto**): настройки, профили, словарь терминов, маппинг клавиш.
-- ASR: **Sherpa-ONNX** (AAR с Maven Central, официальные Android-биндинги), стриминговая
-  модель с поддержкой русского; инференс и fuzzy match — только вне Main
-  (`Dispatchers.Default` или выделенный поток). Vosk не рассматривать (maintenance стагнирует).
+- ASR: **Sherpa-ONNX v2.0.3, вендоринг** (Maven Central артефактов нет): 2 .so из релизного
+  `sherpa-onnx-vX-android.tar.bz2` в `app/src/main/jniLibs/arm64-v8a/` + 5 файлов официальных
+  Kotlin-биндингов (`sherpa-onnx/kotlin-api/`) в `app/src/main/java/com/k2fsa/sherpa/onnx/`;
+  апгрейд — перекачать с нового тега, биндинги не править. Модель streaming-zipformer-small-ru
+  int8 (~28MB) закоммичена в `app/src/main/assets/asr/`, грузится из assets без копирования.
+  Инференс и fuzzy match — только вне Main (`Dispatchers.Default` или выделенный поток).
+  Vosk не рассматривать (maintenance стагнирует).
 - Веб-пульт: Ktor server **CIO** (не Netty — на Android не работает), слушает LAN-интерфейс,
   обязательная проверка токена на каждом запросе.
 
