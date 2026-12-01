@@ -19,6 +19,18 @@ class VoiceMatchTest {
         assertEquals(1, levenshtein("кот", "код"))
         assertEquals(4, levenshtein("кот", "котофей"))
         assertEquals(levenshtein("abc", "кот"), levenshtein("кот", "abc"))
+        // Хвостовые удаления/вставки: значение задаёт ПОСЛЕДНЯЯ строка/колонка DP,
+        // без них мутатор границы цикла (i<length) оставался незамеченным.
+        assertEquals(2, levenshtein("abcd", "ab"))
+        assertEquals(1, levenshtein("xabc", "abc"))
+        // Односимвольные строки: guard цикла `1 <= length` при подмене на `<`
+        // пропускает единственную итерацию и возвращает мусор инициализации.
+        assertEquals(0, levenshtein("а", "а"))
+        assertEquals(2, levenshtein("аб", "в"))
+        // Перестановка: оптимальный путь идёт через ПЕРВУЮ строку DP (чистые
+        // вставки); без неё prev=[0,0,..] даёт 1 вместо 2 — убивает пропуск
+        // инициализации prev-строки (IntArray { it }).
+        assertEquals(2, levenshtein("аб", "ба"))
     }
 
     @Test

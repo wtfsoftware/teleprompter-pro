@@ -24,6 +24,20 @@ class RemoteProtocolTest {
     }
 
     @Test
+    fun `label of exactly maxLen is untouched`() {
+        val text = "а".repeat(20)
+        assertEquals(text, RemoteProtocol.segmentLabel(text, maxLen = 20))
+    }
+
+    @Test
+    fun `space at half cuts hard, space above half cuts by word`() {
+        // Пробел ровно на maxLen/2 — не «достаточно далеко», режем жёстко по maxLen.
+        assertEquals("0123456789 abcdefghi…", RemoteProtocol.segmentLabel("0123456789 abcdefghijklmnop", maxLen = 20))
+        // Пробел выше половины — режем по слову; подмена /2 на *2 прорезала бы лишние буквы.
+        assertEquals("0123456789012…", RemoteProtocol.segmentLabel("0123456789012 остальной текст", maxLen = 20))
+    }
+
+    @Test
     fun `state json has exact keys and escapes`() {
         val json = RemoteProtocol.stateJson(
             playing = true,
@@ -46,6 +60,7 @@ class RemoteProtocolTest {
         assertEquals(RemoteCommand.Prev, parseRemoteCmd("prev", null))
         assertEquals(RemoteCommand.Next, parseRemoteCmd("next", null))
         assertEquals(RemoteCommand.Jump(4), parseRemoteCmd("jump", "4"))
+        assertEquals(RemoteCommand.Jump(0), parseRemoteCmd("jump", "0")) // ноль валиден
         assertNull(parseRemoteCmd("jump", null))
         assertNull(parseRemoteCmd("jump", "-1"))
         assertNull(parseRemoteCmd("jump", "abc"))

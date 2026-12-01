@@ -95,6 +95,22 @@ class PrompterScrollTest {
     }
 
     @Test
+    fun `segment tick fires exactly at segment top`() {
+        val s = scroll()
+        // 20 px/с: на 5000-й мс pos == tops[1] == 100 ровно, не «чуть больше».
+        assertEquals(PrompterScroll.Tick.SEGMENT, s.advance(5_000f, 120))
+        assertEquals(1, s.index)
+    }
+
+    @Test
+    fun `content height reached exactly finishes`() {
+        val s = scroll()
+        s.seek(2) // pos=200
+        assertEquals(PrompterScroll.Tick.FINISHED, s.advance(5_000f, 120)) // +100 => ровно 300
+        assertTrue(s.finished)
+    }
+
+    @Test
     fun `zero height and zero wpm never produce NaN`() {
         val s = PrompterScroll(
             tops = listOf(0f, 100f),

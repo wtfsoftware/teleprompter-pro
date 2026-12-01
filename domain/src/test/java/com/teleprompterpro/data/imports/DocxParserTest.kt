@@ -54,4 +54,11 @@ class DocxParserTest {
         val xml = "<w:p><w:r><w:t>${"длинный ".repeat(100)}</w:t></w:r></w:p>"
         DocxParser.parse(ByteArrayInputStream(docxBytes(xml)), maxBytes = 64)
     }
+
+    @Test
+    fun `document at exact size limit is accepted`() {
+        val xml = "<w:p><w:r><w:t>текст</w:t></w:r></w:p>"
+        val size = xml.toByteArray(Charsets.UTF_8).size.toLong()
+        assertEquals("текст", DocxParser.parse(ByteArrayInputStream(docxBytes(xml)), maxBytes = size))
+    }
 }

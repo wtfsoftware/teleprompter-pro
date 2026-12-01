@@ -32,6 +32,12 @@ class OverlayTextTest {
         assertEquals(12 to 18, segmentRange(starts, 18, 2))
     }
 
+    @Test
+    fun `диапазон первого сегмента`() {
+        val (_, starts) = joinSegmentsForOverlay(segments)
+        assertEquals(0 to 3, segmentRange(starts, 18, 0))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `индекс вне списка сегментов отклоняется`() {
         segmentRange(intArrayOf(0), 5, 1)

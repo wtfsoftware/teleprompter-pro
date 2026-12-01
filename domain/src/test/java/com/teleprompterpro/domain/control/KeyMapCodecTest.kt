@@ -37,4 +37,11 @@ class KeyMapCodecTest {
         val decoded = KeyMapCodec.decode("PLAY_PAUSE=0;SPEED_UP=1001")
         assertEquals(defaultKeyMap, decoded)
     }
+
+    @Test
+    fun `boundary codes 1 and 1000 are accepted`() {
+        val decoded = KeyMapCodec.decode("PLAY_PAUSE=1;RESTART=1000")
+        assertEquals(1, decoded[KeyAction.PLAY_PAUSE])
+        assertEquals(1000, decoded[KeyAction.RESTART])
+    }
 }

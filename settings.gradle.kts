@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Teleprompter"
 include(":app")
+include(":domain")

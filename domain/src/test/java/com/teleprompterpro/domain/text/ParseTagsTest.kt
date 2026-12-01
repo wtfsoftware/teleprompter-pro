@@ -80,4 +80,10 @@ class ParseTagsTest {
         assertEquals(1, segments.size)
         assertEquals(0, segments[0].pauseBeforeMs)
     }
+
+    @Test
+    fun `unparseable pause number falls back to default`() {
+        // «1.2.3» проходит числовую часть тега, но не парсится в число -> дефолт, не 0.
+        assertEquals(ParseTags.DefaultPauseMs, ParseTags.parse("[ПАУЗА 1.2.3с] Текст.")[0].pauseBeforeMs)
+    }
 }

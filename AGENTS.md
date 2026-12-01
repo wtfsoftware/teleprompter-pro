@@ -64,9 +64,11 @@ beam-splitter стекло), плавающее окно поверх прило
 ## 3. Стек и архитектура
 
 - Kotlin 2.0+, Jetpack Compose (Material 3), тема AMOLED `#000000` — минимум бликов на стекле.
-- **Один Gradle-модуль.** Границы — пакеты внутри `com.teleprompterpro`
-  (`core`/`domain`/`data`/`feature`), направление зависимостей: `feature → domain ← data`.
-  Дробить на модули только когда появится боль сборки.
+- **Два Gradle-модуля** (решение пользователя 2026-12-01, отменяет «один модуль»):
+  `:app` (всё Android) и `:domain` — чистая JVM (пакеты `domain.**` + pure-помощники
+  `data.imports`/`data.settings`), пакеты не менялись. Границы — пакеты внутри
+  `com.teleprompterpro`, направление: `feature → domain ← data`. `:domain` — цель
+  мутационного гейта PIT (AGP-модули PIT не поддерживает).
 - MVI: на экран — один иммутабельный `data class State` + события; Compose не знает
   про репозитории.
 - DI: Hilt.
@@ -121,8 +123,10 @@ beam-splitter стекло), плавающее окно поверх прило
 ## 6. Команды проверки
 
 ```powershell
+.\gradlew.bat :domain:test          # чистая логика: FuzzyMatch, парсер тегов, docx-импорт, scroll engine
+.\gradlew.bat :domain:pitest        # мутационный гейт (праг 85; разбор выживших — MASTER.md)
 .\gradlew.bat compileDebugKotlin
-.\gradlew.bat testDebugUnitTest    # FuzzyMatch, парсер тегов, docx-импорт — покрыть первыми, это чистые функции
+.\gradlew.bat testDebugUnitTest     # + WebRemoteServerTest (нужны сокеты, остаётся в app)
 .\gradlew.bat assembleDebug
 ```
 
