@@ -43,6 +43,9 @@ interface ScriptDao {
     @Query("UPDATE scripts SET lastSegmentIndex = :index, updatedAt = :now WHERE id = :id")
     suspend fun setLastSegment(id: Long, index: Int, now: Long)
 
+    @Query("UPDATE scripts SET folderId = :folderId, updatedAt = :now WHERE id = :id")
+    suspend fun setFolder(id: Long, folderId: Long?, now: Long)
+
     /**
      * FTS4: сортировки `rank` как в FTS5 здесь нет (краш «no such column: rank» на планшете),
      * а идиома rank=matchinfo требует опции таблицы rank=matchinfo, которую Room задать не умеет.

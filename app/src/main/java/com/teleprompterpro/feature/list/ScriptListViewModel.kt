@@ -121,6 +121,10 @@ class ScriptListViewModel @Inject constructor(
         viewModelScope.launch { scripts.delete(id) }
     }
 
+    fun onMoveToFolder(scriptId: Long, folderId: Long?) {
+        viewModelScope.launch { scripts.setFolder(scriptId, folderId) }
+    }
+
     fun onCreateFolder(name: String) {
         viewModelScope.launch { folders.create(name) }
     }

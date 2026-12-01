@@ -44,6 +44,9 @@ class ScriptRepositoryImpl @Inject constructor(
     override suspend fun setLastSegment(id: Long, index: Int) =
         dao.setLastSegment(id, index, System.currentTimeMillis())
 
+    override suspend fun setFolder(id: Long, folderId: Long?) =
+        dao.setFolder(id, folderId, System.currentTimeMillis())
+
     private fun Script.toEntity(id: Long) = ScriptEntity(
         id = id,
         folderId = folderId,

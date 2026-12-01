@@ -13,6 +13,7 @@ interface ScriptRepository {
     suspend fun delete(id: Long)
     suspend fun search(query: String): List<Script>
     suspend fun setLastSegment(id: Long, index: Int)
+    suspend fun setFolder(id: Long, folderId: Long?)
 }
 
 interface FolderRepository {

@@ -34,6 +34,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -187,6 +188,27 @@ fun ScriptListScreen(
                                             startInOverlay(row.id)
                                         },
                                     )
+                                    if (state.folders.isNotEmpty()) {
+                                        HorizontalDivider()
+                                        state.folders.forEach { f ->
+                                            DropdownMenuItem(
+                                                text = { Text("В папку: ${f.name}") },
+                                                onClick = {
+                                                    menuScriptId = null
+                                                    viewModel.onMoveToFolder(row.id, f.id)
+                                                },
+                                            )
+                                        }
+                                        if (row.folderName != null) {
+                                            DropdownMenuItem(
+                                                text = { Text("Без папки") },
+                                                onClick = {
+                                                    menuScriptId = null
+                                                    viewModel.onMoveToFolder(row.id, null)
+                                                },
+                                            )
+                                        }
+                                    }
                                 }
                             }
                             IconButton(onClick = { deleteScriptId = row.id }) {
