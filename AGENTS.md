@@ -3,11 +3,14 @@
 Правила и контекст проекта для AI-агента **OpenCode**. Разделы ниже — требования к будущему
 коду, сверённые с этим окружением.
 
-## 0. Состояние и toolchain (проверено 2026-11-30)
+## 0. Состояние и toolchain (проверено 2026-12-01)
 
-- Репозиторий пуст: только этот файл. Нет git, нет Gradle-проекта. Первый шаг любой работы —
-  `git init` + скаффолдинг; не искать несуществующий `gradlew`.
+- Проект собран (v1.0.0, master), этапы 0-5 дороги закрыты; состояние и находки —
+  `docs/plans/MASTER.md`. Git: только локальный master, remote нет — push требует
+  явного решения. `gradlew.bat` существует и рабочий.
 - `gradle`, `adb`, `sdkmanager` в PATH отсутствуют; Android Studio не установлена.
+  При этом SDK содержит `platform-tools\adb.exe`, `emulator\` и образ API 33 x86_64
+  (AVD `SparkleX86`), WHPX usable — headless смоук на эмуляторе возможен полными путями.
 - `java -version` в PATH — JDK 11, **не использовать**. `JAVA_HOME` уже указывает на JDK 17;
   Gradle берёт JAVA_HOME.
 - Android SDK: `%LOCALAPPDATA%\Android\Sdk`, переменные `ANDROID_HOME`/`ANDROID_SDK_ROOT`
@@ -128,6 +131,7 @@ beam-splitter стекло), плавающее окно поверх прило
 .\gradlew.bat compileDebugKotlin
 .\gradlew.bat testDebugUnitTest     # + WebRemoteServerTest (нужны сокеты, остаётся в app)
 .\gradlew.bat assembleDebug
+.\gradlew.bat assembleRelease     # подписан при наличии keystore.properties (см. README)
 ```
 
 ## 7. Дорожная карта (этапы последовательные, сборка после каждого)

@@ -12,3 +12,7 @@ captures/
 reports/
 hs_err_pid*.log
 replay_pid*.log
+
+keystore.properties
+/keystore/
+*.jks
