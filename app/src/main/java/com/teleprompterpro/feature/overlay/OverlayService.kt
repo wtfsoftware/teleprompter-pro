@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.teleprompterpro.MainActivity
+import com.teleprompterpro.R
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.domain.model.MirrorMode
 import com.teleprompterpro.domain.model.ReadingProfile
@@ -295,7 +296,7 @@ class OverlayService : LifecycleService() {
         )
         val open = PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), flags)
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_view)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(if (playing) "Воспроизведение" else "Пауза")
             .setOngoing(true)

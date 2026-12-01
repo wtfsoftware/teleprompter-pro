@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Скрипт листа с редове + стрелка надолу: суфльорът движи текста. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M34,19 h41 a7,7 0 0 1 7,7 v36 a7,7 0 0 1 -7,7 h-41 a7,7 0 0 1 -7,-7 v-36 a7,7 0 0 1 7,-7 z M35,30 h38 v5 h-38 z M35,41 h30 v5 h-30 z M35,52 h34 v5 h-34 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,72 l14,15 l14,-15 z" />
+</vector>
