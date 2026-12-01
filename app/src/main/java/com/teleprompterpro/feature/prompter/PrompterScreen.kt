@@ -68,6 +68,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teleprompterpro.domain.model.MirrorMode
@@ -99,7 +102,13 @@ fun PrompterScreen(
     DisposableEffect(Unit) {
         val window = (view.context as? Activity)?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Иммерсив (требование пользователя 2026-12-01): на время чтения нет системных
+        // панелей; вызов — жестом от края, на стекло они не попадают.
+        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
+        bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars?.hide(WindowInsetsCompat.Type.systemBars())
         onDispose {
+            bars?.show(WindowInsetsCompat.Type.systemBars())
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             viewModel.savePosition()
         }
@@ -314,6 +323,9 @@ fun PrompterScreen(
                 .background(Color(0xFF777777)),
         )
 
+        // Панель управления — только когда чтение остановлено (тап = пауза + панель);
+        // во время проигрывания на стекле остаются текст и линия фокуса.
+        if (countdown > 0 || !playing || state.finished) {
         Row(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + androidx.compose.foundation.layout.WindowInsetsSides.Top))
@@ -374,6 +386,14 @@ fun PrompterScreen(
                     fontSize = 13.sp,
                 )
             }
+            // Скорость reading-сессии под руками: те же ±10, что у веб-пульта.
+            TextButton(onClick = { viewModel.onRemote(RemoteCommand.SpeedDown) }) {
+                Text("-", color = Color(0xFFBBBBBB), fontSize = 18.sp)
+            }
+            Text("${profile.wpm}", color = Color(0xFF999999), fontSize = 13.sp)
+            TextButton(onClick = { viewModel.onRemote(RemoteCommand.SpeedUp) }) {
+                Text("+", color = Color(0xFFBBBBBB), fontSize = 18.sp)
+            }
             Spacer(Modifier.weight(1f))
             Text(formatTime(state.elapsedSec), color = Color(0xFF999999), fontSize = 14.sp)
             state.remainingSec?.let {
@@ -382,6 +402,7 @@ fun PrompterScreen(
             state.voiceStatus?.let {
                 Text(" · $it", color = Color(0xFFE57373), fontSize = 12.sp)
             }
+        }
         }
 
         if (countdown > 0) {
