@@ -1,75 +1,79 @@
-# Руководство Teleprompter Pro
+# Teleprompter Pro Guide
 
-Телесуфлёр для самостоятельной съёмки и стримов. Язык интерфейса повторяет
-язык системы (EN, RU, ES, FR, DE, ZH); на Android 13+ язык можно выбрать
-отдельно для приложения в системных настройках.
+**English** · [Русский](GUIDE.ru.md) · [Español](GUIDE.es.md) · [Français](GUIDE.fr.md) · [Deutsch](GUIDE.de.md) · [中文](GUIDE.zh.md)
 
-## Библиотека сценариев
+Teleprompter for solo filming and streams. The interface follows the system
+language (EN, RU, ES, FR, DE, ZH); on Android 13+ you can pick a per-app
+language in system settings.
 
-Сценарии — обычный текст с управляющими тегами. Кнопка «+» создаёт сценарий,
-кнопка чтения запускает суфлёр сразу, «⋮» — очередь, «Читать в стекле»,
-экспорт `.txt`, перемещение в папку, удаление. Поиск ищет по телу всех
-сценариев.
+## Script library
 
-![Список сценариев](images/01-list.png)
+Scripts are plain text with control tags. "+" creates a script, the read button
+launches the prompter right away, "⋮" — queue, "Read in glass", `.txt` export,
+move to folder, delete. Search runs over the bodies of all scripts.
 
-## Редактор и теги
+![Script list](images/01-list.png)
 
-Заголовок + текст. Теги управляют прокруткой во время чтения:
+## Editor and tags
 
-- `[ПАУЗА 3с]` — остановка на N секунд;
-- `[УСКОРИТЬ]` / `[ЗАМЕДЛИТЬ]` — множитель скорости до следующего тега.
+Title + text. Tags drive scrolling while reading:
 
-Теги всегда пишутся по-русски — это синтаксис, он не локализуется.
+- `[PAUSE 3s]` — stop for N seconds;
+- `[SPEED UP]` / `[SLOW DOWN]` — speed multiplier until the next tag.
 
-Импорт `.txt` / `.md` / `.docx` — кнопкой импорта, через share-интент из
-другого приложения или вставкой из буфера.
+Tags are recognized in all six interface languages; the canonical form of your
+language is shown in the editor hint (EN `[PAUSE 3s]`, `[SPEED UP]`,
+`[SLOW DOWN]`; ES `[PAUSA 3 s]`, `[ACELERAR]`, `[DESACELERAR]`; FR `[PAUSE 3 s]`,
+`[ACCÉLÉRER]`, `[RALENTIR]`; DE `[PAUSE 3 s]`, `[BESCHLEUNIGEN]`,
+`[VERLANGSAMEN]`; ZH `[暂停3秒]`, `[加速]`, `[减速]`).
 
-![Редактор](images/02-editor.png)
+Import `.txt` / `.md` / `.docx` — with the import button, via a share intent
+from another app, or by pasting from the clipboard.
 
-## Экран суфлёра
+![Editor](images/02-editor.png)
 
-Отсчёт 3-2-1, затем прокрутка со скоростью профиля (WPM) с микропаузами на
-пунктуации. Активный сегмент подсвечен, линия фокуса закреплена на высоте
-профиля, справа — прогресс-бар. Верхняя панель: выход, рестарт, MIC
-(голосовое отслеживание), WEB (веб-пульт), скорость −/+ на 10 WPM, шрифт A-/A+,
-LOOP, профиль, таймер с прогнозом остатка. После выхода чтение продолжается
-с последней позиции.
+## Prompter screen
 
-![Экран суфлёра](images/03-prompter.png)
+A 3-2-1 countdown, then scrolling at the profile speed (WPM) with micro-pauses
+on punctuation. The active segment is highlighted, the focus line is pinned at
+the profile height, a progress bar on the right. Top bar: exit, restart, MIC
+(voice tracking), WEB (web remote), speed −/+ by 10 WPM, font A-/A+, LOOP,
+profile, timer with remaining-time estimate. After exiting, reading continues
+from the last position.
 
-## Веб-пульт
+![Prompter screen](images/03-prompter.png)
 
-WEB на экране суфлёра показывает QR и адрес вида `http://<ip>:<port>/?t=<токен>`.
-Тот же адрес и токен — для панели в браузере телефона/ноута в той же сети.
-Язык панели берётся из языка браузера (EN, RU, ES, FR, DE, ZH). Управление:
-play/pause, шаг по сегментам, скорость, рестарт, прыжок к сегменту.
-Текст сценария на панель не передаётся — только номера и первые слова сегментов.
+## Web remote
 
-![QR веб-пульта](images/04-web-dialog.png)
+WEB on the prompter screen shows a QR and an address like
+`http://<ip>:<port>/?t=<token>`. The same address and token work for the panel
+in a phone/laptop browser on the same network. The panel language follows the
+browser language (EN, RU, ES, FR, DE, ZH). Controls: play/pause, step by
+segments, speed, restart, jump to segment. Script text is never sent to the
+panel — only segment numbers and first words.
 
-![Веб-панель](images/05-web-panel.png)
+![Web remote QR](images/04-web-dialog.png)
 
-## Настройки
+![Web panel](images/05-web-panel.png)
 
-Профили чтения (скорость, шрифт, межстрочный, линия фокуса, выдох,
-зеркалирование NONE/X/Y/XY, инверсия цвета), словарь терминов для голосового
-режима, маппинг клавиш BT-пульта (HID), резервное копирование и восстановление
-(архив `.zip`).
+## Settings
 
-![Настройки](images/06-settings.png)
+Reading profiles (speed, font, line spacing, focus line, exhale, mirroring
+NONE/X/Y/XY, color inversion), term glossary for voice mode, BT remote key
+mapping (HID), backup and restore (`.zip` archive).
 
-## Плавающее окно
+![Settings](images/06-settings.png)
 
-«Читать в стекле» из меню сценария — суфлёр поверх других приложений
-(нужно разрешение «поверх других окон»). Управление — плиткой в шторке
-(Android 13+): старт/пауза и скорость. Окно кликабельно только по панели.
+## Floating window
 
-![Плавающий суфлёр](images/07-overlay.png)
+"Read in glass" from the script menu — the prompter above other apps (requires
+the "display over other apps" permission). Controls live in the Quick Settings
+tile (Android 13+): play/pause and speed. The window is clickable only on its
+own panel.
 
-## Голосовое отслеживание
+## Voice tracking
 
-MIC на экране суфлёра: офлайн-распознавание речи (Sherpa-ONNX, русская
-стриминговая модель) ведёт прокрутку за чтением; пауза в речи останавливает
-прокрутку, тап по сегменту — ручной якорь. Словарь терминов из настроек
-повышает вес имён и терминов при сопоставлении.
+MIC on the prompter screen: offline speech recognition (Sherpa-ONNX, Russian
+streaming model) drives scrolling along with the reading; a pause in speech
+stops scrolling, tapping a segment is a manual anchor. The glossary from
+settings raises the weight of names and terms during matching.

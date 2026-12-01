@@ -1,23 +1,25 @@
 # Teleprompter Pro (Android)
 
-Телесуфлёр для самостоятельной съёмки и стримов: прокрутка текста под
-beam-splitter стекло (зеркало X/Y/XY, инверсия), плавающее окно поверх
-приложений, офлайн-голосовое отслеживание, Bluetooth-пульт (HID) и веб-панель
-управления с телефона/ноута.
+**English** · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [中文](README.zh.md)
 
-## Интерфейс
+Teleprompter for solo filming and streams: scrolling text under a beam-splitter
+glass (X/Y/XY mirror, color inversion), a floating window above other apps,
+offline voice tracking, a Bluetooth remote (HID) and a web control panel from a
+phone or laptop.
 
-| Библиотека сценариев | Редактор | Суфлёр |
+## Interface
+
+| Script library | Editor | Prompter |
 |---|---|---|
-| ![Список](docs/images/01-list.png) | ![Редактор](docs/images/02-editor.png) | ![Суфлёр](docs/images/03-prompter.png) |
-| **Веб-пульт (QR)** | **Веб-панель** | **Настройки** |
-| ![QR](docs/images/04-web-dialog.png) | ![Панель](docs/images/05-web-panel.png) | ![Настройки](docs/images/06-settings.png) |
+| ![List](docs/images/01-list.png) | ![Editor](docs/images/02-editor.png) | ![Prompter](docs/images/03-prompter.png) |
+| **Web remote (QR)** | **Web panel** | **Settings** |
+| ![QR](docs/images/04-web-dialog.png) | ![Panel](docs/images/05-web-panel.png) | ![Settings](docs/images/06-settings.png) |
 
-Полное руководство по функциям — [docs/GUIDE.md](docs/GUIDE.md).
+Full feature guide — [docs/GUIDE.md](docs/GUIDE.md).
 
-## Сборка
+## Build
 
-Требования: JDK 17, Android SDK с платформой `android-37.2` (compileSdk 37 + minor 2), minSdk 26.
+Requirements: JDK 17, Android SDK with platform `android-37.2` (compileSdk 37 + minor 2), minSdk 26.
 
 ```powershell
 # Windows
@@ -29,63 +31,63 @@ beam-splitter стекло (зеркало X/Y/XY, инверсия), плава
 ./gradlew assembleDebug
 ```
 
-Проверки (тесты, мутационный гейт, сборка) — в `AGENTS.md` §6; CI-определение:
+Checks (tests, mutation gate, build) — in `AGENTS.md` §6; CI definition:
 `.github/workflows/ci.yml`.
 
-## Релизная подпись
+## Release signing
 
-Без `keystore.properties` release собирается неподписанным (так живёт CI).
-Для подписанного APK:
+Without `keystore.properties` the release builds unsigned (this is how CI lives).
+For a signed APK:
 
-1. Скопировать `keystore.properties.example` → `keystore.properties` (не коммитится).
-2. Сгенерировать ключ командой из комментария в примере.
+1. Copy `keystore.properties.example` → `keystore.properties` (not committed).
+2. Generate the key with the command from the comment in the example.
 3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/app-release.apk`.
 
-## Установка
+## Install
 
 ```powershell
 adb install -r app-release.apk
 ```
 
-ABI нативной части ASR — `arm64-v8a` (все современные телефоны). На устройствах
-без arm64 приложение живо́е: голосовой режим честно сообщает об ошибке загрузки
-модели, остальные функции работают.
+The native ASR ABI is `arm64-v8a` (all modern phones). On devices without arm64
+the app stays alive: voice mode honestly reports the model load error, all other
+features work.
 
-## Быстрый старт
+## Quick start
 
-1. Создать сценарий (или импортировать `.txt`/`.md`/`.docx` / share-интент),
-   теги: `[ПАУЗА 3с]`, `[УСКОРИТЬ]`, `[ЗАМЕДЛИТЬ]`.
-2. Открыть суфлёр: скорость от WPM профиля, линия фокуса, зеркало и инверсия —
-   в панели профиля, продолжение с последней позиции.
-3. «Читать в стекле» — плавающее окно поверх любого приложения.
-4. MIC — офлайн-отслеживание речи (модель RU streaming, ~28 МБ из assets);
-   словарь терминов настраивается в настройках.
-5. Веб-пульт: настройки → веб-пульт → QR-код (тот же Wi-Fi); панель умеет
-   play/pause, скорость, рестарт, прыжок к сегменту. Текст сценария на панель
-   не передаётся — только номера и первые слова сегментов; доступ по токену.
-6. Bluetooth-пульт (HID-клавиатура): настройки → клавиши → назначить.
+1. Create a script (or import `.txt`/`.md`/`.docx` / share intent);
+   tags: `[PAUSE 3s]`, `[SPEED UP]`, `[SLOW DOWN]`.
+2. Open the prompter: speed from the profile WPM, focus line, mirror and
+   inversion in the profile panel, resume from the last position.
+3. "Read in glass" — a floating window above any app.
+4. MIC — offline voice tracking (RU streaming model, ~28 MB from assets);
+   the term glossary is configured in settings.
+5. Web remote: settings → web remote → QR code (same Wi-Fi); the panel does
+   play/pause, speed, restart, jump to segment. Script text is never sent to
+   the panel — only segment numbers and first words; access by token.
+6. Bluetooth remote (HID keyboard): settings → remote keys → assign.
 
-## Лицензия
+## License
 
-© WTF Software. Код и материалы репозитория распространяются под
-[PolyForm Noncommercial License 1.0.0](LICENSE): изучение, использование и
-изменения — бесплатно и только в некоммерческих целях; коммерческое
-использование — по отдельному договору с WTF Software.
+© WTF Software. Repository code and materials are distributed under the
+[PolyForm Noncommercial License 1.0.0](LICENSE): studying, using and modifying
+are free and only for noncommercial purposes; commercial use requires a separate
+agreement with WTF Software.
 
-Сторонние компоненты (Sherpa-ONNX, ASR-модель и библиотеки) остаются под
-своими лицензиями — см. [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+Third-party components (Sherpa-ONNX, the ASR model and libraries) stay under
+their own licenses — see [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
-## Чек-лист проверки на живом устройстве
+## On-device checklist
 
-Релезингейт после каждой сборки; машина этого не проверит:
+Release gating after every build; a machine cannot verify this:
 
-- [ ] Установка debug и release APK, первый запуск, пустой экран списка
-- [ ] Импорт `.docx` из «Файлов», share-интент из другого приложения
-- [ ] Суфлёр: старт/пауза, WPM вверх/вниз, пауза на `[ПАУЗА 3с]`
-- [ ] Зеркало X/Y/XY + инверсия под реальным стеклом (читаемость)
-- [ ] Отсчёт 3-2-1, продолжение с последней позиции после рестарта приложения
-- [ ] Overlay: запуск поверх заметок, click-through, уведомление stop
-- [ ] Голос: чтение вслух держит якорь, тишина ≥3 с → авто-пауза, тап = ручной якорь
-- [ ] Веб-панель с телефона: play/pause/скорость/прыжок; чужой токен → 401
-- [ ] BT-пульт: назначенные клавиши управляют (ряд MASTER «проверка на устройстве»)
-- [ ] Сессия 30+ мин: экран не гаснет, нет drift позиции
+- [ ] Install debug and release APKs, first run, empty list screen
+- [ ] Import `.docx` from Files, share intent from another app
+- [ ] Prompter: start/pause, WPM up/down, pause on `[PAUSE 3s]`
+- [ ] X/Y/XY mirror + inversion under a real glass (readability)
+- [ ] 3-2-1 countdown, resume from last position after app restart
+- [ ] Overlay: launch above Notes, click-through, stop notification
+- [ ] Voice: reading aloud holds the anchor, silence ≥3 s → auto-pause, tap = manual anchor
+- [ ] Web panel from a phone: play/pause/speed/jump; wrong token → 401
+- [ ] BT remote: assigned keys work (the MASTER "on-device" row)
+- [ ] 30+ min session: screen stays on, no position drift
