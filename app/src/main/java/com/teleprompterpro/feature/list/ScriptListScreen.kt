@@ -67,7 +67,7 @@ import java.util.Date
 @Composable
 fun ScriptListScreen(
     onOpenScript: (Long) -> Unit,
-    onPlayScript: (Long) -> Unit,
+    onPlayScript: (Long, List<Long>) -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: ScriptListViewModel = hiltViewModel(),
 ) {
@@ -76,6 +76,12 @@ fun ScriptListScreen(
     var deleteFolderId by remember { mutableStateOf<Long?>(null) }
     var showFolderDialog by remember { mutableStateOf(false) }
     var menuScriptId by remember { mutableStateOf<Long?>(null) }
+
+    val saveTxt = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri -> if (uri != null) viewModel.writeExport(uri) }
+    val exportReq by viewModel.export.collectAsStateWithLifecycle()
+    LaunchedEffect(exportReq) { exportReq?.let { saveTxt.launch(it.first) } }
 
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -116,6 +122,16 @@ fun ScriptListScreen(
             TopAppBar(
                 title = { Text("Teleprompter Pro") },
                 actions = {
+                    if (state.queue.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                onPlayScript(state.queue.first(), state.queue.drop(1))
+                                viewModel.onQueueCleared()
+                            },
+                        ) {
+                            Text("Очередь (${state.queue.size})")
+                        }
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Default.Settings, contentDescription = "Настройки")
                     }
@@ -175,7 +191,7 @@ fun ScriptListScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            IconButton(onClick = { onPlayScript(row.id) }) {
+                            IconButton(onClick = { onPlayScript(row.id, emptyList()) }) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = "Читать")
                             }
                             Box {
@@ -191,6 +207,20 @@ fun ScriptListScreen(
                                         onClick = {
                                             menuScriptId = null
                                             startInOverlay(row.id)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(if (row.id in state.queue) "Убрать из очереди" else "В очередь") },
+                                        onClick = {
+                                            menuScriptId = null
+                                            viewModel.onQueueToggle(row.id)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Экспорт .txt") },
+                                        onClick = {
+                                            menuScriptId = null
+                                            viewModel.onExportScript(row.id)
                                         },
                                     )
                                     if (state.folders.isNotEmpty()) {

@@ -1,23 +1,32 @@
 package com.teleprompterpro.feature.settings
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teleprompterpro.data.backup.Backup
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.domain.control.KeyAction
 import com.teleprompterpro.domain.control.defaultKeyMap
 import com.teleprompterpro.domain.model.MirrorMode
 import com.teleprompterpro.domain.model.ReadingProfile
+import com.teleprompterpro.domain.model.Script
+import com.teleprompterpro.domain.repository.ScriptRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val store: SettingsStore,
+    private val library: ScriptRepository,
+    @ApplicationContext private val app: Context,
 ) : ViewModel() {
 
     data class UiState(
@@ -27,6 +36,8 @@ class SettingsViewModel @Inject constructor(
         val glossaryText: String = "",
         val keyMap: Map<KeyAction, Int> = defaultKeyMap,
         val savedMessage: String? = null,
+        /** Готовые байты zip — экран открывает SAF «Сохранить как» и забирает их. */
+        val pendingExport: ByteArray? = null,
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -74,6 +85,8 @@ class SettingsViewModel @Inject constructor(
     fun onWpmChange(value: Int) = updateActive { it.copy(wpm = value) }
     fun onMirrorChange(mode: MirrorMode) = updateActive { it.copy(mirror = mode) }
     fun onInvertChange(value: Boolean) = updateActive { it.copy(invert = value) }
+    fun onCueLineChange(value: Float) = updateActive { it.copy(cueLine = value) }
+    fun onBreathChange(value: Int) = updateActive { it.copy(breathMs = value) }
     fun onGlossaryChange(text: String) = _state.update { it.copy(glossaryText = text) }
 
     fun saveProfiles() {
@@ -100,6 +113,65 @@ class SettingsViewModel @Inject constructor(
                     .toList(),
             )
             _state.update { it.copy(savedMessage = "Словарь сохранён") }
+        }
+    }
+
+    /** Резервная копия: сценарии + настройки в zip; экран предложит «Сохранить как». */
+    fun exportLibrary() {
+        viewModelScope.launch {
+            val settings = store.settings.first()
+            val scripts = library.observeAll(null).first()
+            val bytes = ByteArrayOutputStream().also {
+                Backup.write(
+                    it, scripts, settings.profiles, settings.activeProfileName,
+                    settings.glossary, settings.keyMap,
+                )
+            }.toByteArray()
+            _state.update { it.copy(pendingExport = bytes) }
+        }
+    }
+
+    fun writeExportTo(uri: Uri) {
+        val bytes = _state.value.pendingExport ?: return
+        _state.update { it.copy(pendingExport = null) }
+        runCatching {
+            app.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                ?: error("не удалось открыть файл")
+        }.onSuccess {
+            _state.update { s -> s.copy(savedMessage = "Резервная копия сохранена") }
+        }.onFailure { e ->
+            _state.update { s -> s.copy(savedMessage = "Экспорт не удался: ${e.message}") }
+        }
+    }
+
+    /** Импорт: сценарии добавляются (id новые), настройки заменяются — это цель восстановления. */
+    fun importLibrary(uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                val backup = app.contentResolver.openInputStream(uri)?.use(Backup::read)
+                    ?: error("не удалось открыть файл")
+                backup.scripts.forEach { library.save(Script(title = it.title, body = it.body)) }
+                backup.profiles?.let { store.saveProfiles(it) }
+                backup.activeProfileName?.let { store.setActiveProfile(it) }
+                backup.glossary?.let { store.setGlossary(it) }
+                backup.keyMap?.let { store.setKeyMap(it) }
+                backup
+            }.onSuccess { b ->
+                val settings = store.settings.first()
+                _state.update {
+                    it.copy(
+                        profiles = settings.profiles,
+                        activeIndex = settings.profiles.indexOfFirst { p ->
+                            p.name == settings.activeProfileName
+                        }.coerceAtLeast(0),
+                        glossaryText = settings.glossary.joinToString("\n"),
+                        keyMap = settings.keyMap,
+                        savedMessage = "Импортировано: ${b.scripts.size} сценариев",
+                    )
+                }
+            }.onFailure { e ->
+                _state.update { it.copy(savedMessage = "Импорт не удался: ${e.message}") }
+            }
         }
     }
 

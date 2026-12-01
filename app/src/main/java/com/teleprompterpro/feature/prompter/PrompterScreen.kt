@@ -13,10 +13,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +26,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,8 +50,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -89,9 +95,14 @@ import kotlin.math.roundToInt
 @Composable
 fun PrompterScreen(
     onExit: () -> Unit,
+    onPlayNext: (List<Long>) -> Unit,
     viewModel: PrompterViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.nextScript.collect { onPlayNext(it) }
+    }
 
     val context = LocalContext.current
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -139,7 +150,7 @@ fun PrompterScreen(
 
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var contentHeightPx by remember { mutableFloatStateOf(0f) }
-    val cueYPx = containerSize.height * 0.30f
+    val cueYPx = containerSize.height * profile.cueLine
     val tailPx = containerSize.height * 0.60f
 
     val tops = remember(segments) { FloatArray(segments.size) }
@@ -166,7 +177,7 @@ fun PrompterScreen(
     )
 
     // Собираем степпер после полной разметки сегментов; при пересборке держим текущий сегмент.
-    LaunchedEffect(measurePasses, contentHeightPx, containerSize) {
+    LaunchedEffect(measurePasses, contentHeightPx, containerSize, profile) {
         if (measurePasses < segments.size || contentHeightPx <= 0f || containerSize.height == 0) {
             return@LaunchedEffect
         }
@@ -177,6 +188,7 @@ fun PrompterScreen(
             pauseBeforeMs = segments.map { it.pauseBeforeMs },
             speedFactors = segments.map { it.speedFactor },
             contentHeight = contentHeightPx,
+            breathMs = profile.breathMs,
         )
         sc.seek(if (scroll.value != null) activeIdx else state.startSegment)
         scroll.value = sc
@@ -208,7 +220,9 @@ fun PrompterScreen(
                 } else {
                     sc.clearVoiceTarget()
                 }
-                sc.advance(dt, viewModel.voiceWpm() ?: profile.wpm)
+                // wpm читаем из state каждый кадр: смена скорости панелями/вебом
+                // действует сразу, а не только после перезапуска цикла кадров.
+                sc.advance(dt, viewModel.voiceWpm() ?: state.profile?.wpm ?: profile.wpm)
                 offsetPx.floatValue = sc.pos
                 if (sc.index != activeIdx) {
                     activeIdx = sc.index
@@ -331,6 +345,26 @@ fun PrompterScreen(
                 .background(Color(0xFF777777)),
         )
 
+        // Индикатор прогресса у правого края: видно боковым зрением, где в сценарии.
+        // Чтение offset внутри drawBehind — инвалидация только draw-фазы, без рекомпозиции.
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight(0.8f)
+                .padding(end = 2.dp)
+                .width(3.dp)
+                .drawBehind {
+                    drawRect(Color(0x22FFFFFF))
+                    val total = contentHeightPx
+                    if (total > 0f) {
+                        drawRect(
+                            Color(0xAA66BB6A),
+                            size = Size(size.width, size.height * (offsetPx.floatValue / total).coerceIn(0f, 1f)),
+                        )
+                    }
+                },
+        )
+
         // Панель управления — только когда чтение остановлено (тап = пауза + панель);
         // во время проигрывания на стекле остаются текст и линия фокуса.
         if (countdown > 0 || !playing || state.finished) {
@@ -401,6 +435,21 @@ fun PrompterScreen(
             Text("${profile.wpm}", color = Color(0xFF999999), fontSize = 13.sp)
             TextButton(onClick = { viewModel.onRemote(RemoteCommand.SpeedUp) }) {
                 Text("+", color = Color(0xFFBBBBBB), fontSize = 18.sp)
+            }
+            // Размер шрифта сессии: компактные кнопки, чтобы панель влезала целиком.
+            TextButton(
+                onClick = { viewModel.onFontDelta(-2f) },
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                modifier = Modifier.widthIn(min = 0.dp),
+            ) {
+                Text("A-", color = Color(0xFFBBBBBB), fontSize = 13.sp)
+            }
+            TextButton(
+                onClick = { viewModel.onFontDelta(2f) },
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                modifier = Modifier.widthIn(min = 0.dp),
+            ) {
+                Text("A+", color = Color(0xFFBBBBBB), fontSize = 13.sp)
             }
             TextButton(onClick = viewModel::onLoopToggle) {
                 Text(

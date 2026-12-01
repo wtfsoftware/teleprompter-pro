@@ -70,6 +70,7 @@ class OverlayService : LifecycleService() {
     private var scriptId = 0L
     private var title = "Суфлёр"
     private var wpm = 130
+    private var breathMs = 400
     private var playing = false
     private var frameLoop = false
     private var lastFrame = 0L
@@ -149,12 +150,15 @@ class OverlayService : LifecycleService() {
             return
         }
         val settings = settingsStore.settings.first()
-        val profile = settings.profiles.first { it.name == settings.activeProfileName }
+        settingsStore.setLastScript(id)
+        val profile = settings.profiles.firstOrNull { it.name == settings.scriptProfiles[id] }
+            ?: settings.profiles.first { it.name == settings.activeProfileName }
 
         teardownView()
         scriptId = id
         title = script.title
         wpm = profile.wpm
+        breathMs = profile.breathMs
         buildView(segments, profile, script.lastSegmentIndex)
         postNotification(playing = false)
     }
@@ -200,7 +204,7 @@ class OverlayService : LifecycleService() {
         }
 
         val container = FrameLayout(this)
-        val cueY = (resources.displayMetrics.heightPixels * CUE_FRACTION).toInt()
+        val cueY = (resources.displayMetrics.heightPixels * profile.cueLine).toInt()
         container.addView(
             tv,
             FrameLayout.LayoutParams(
@@ -251,6 +255,7 @@ class OverlayService : LifecycleService() {
             pauseBeforeMs = segments.map { it.pauseBeforeMs },
             speedFactors = segments.map { it.speedFactor },
             contentHeight = layout.height + containerH * TAIL_FRACTION,
+            breathMs = breathMs,
         ).also {
             it.seek(resumeIndex.coerceIn(0, n - 1))
             applyHighlight(it.index)
@@ -342,7 +347,6 @@ class OverlayService : LifecycleService() {
 
         private const val CHANNEL_ID = "prompter_overlay"
         private const val NOTIFICATION_ID = 42
-        private const val CUE_FRACTION = 0.3f
         private const val TAIL_FRACTION = 0.6f
         private const val COUNTDOWN_MS = 3000f
 

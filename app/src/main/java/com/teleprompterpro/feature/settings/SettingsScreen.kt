@@ -1,6 +1,8 @@
 package com.teleprompterpro.feature.settings
 
 import android.view.KeyEvent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +53,16 @@ fun SettingsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var rebinding by remember { mutableStateOf<KeyAction?>(null) }
+
+    val createBackup = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri -> if (uri != null) viewModel.writeExportTo(uri) }
+    val openBackup = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> if (uri != null) viewModel.importLibrary(uri) }
+    LaunchedEffect(state.pendingExport) {
+        if (state.pendingExport != null) createBackup.launch("teleprompter-backup.zip")
+    }
 
     Scaffold(
         topBar = {
@@ -114,6 +127,19 @@ fun SettingsScreen(
                 valueRange = 1f..2.5f,
                 onValueChange = viewModel::onLineSpacingChange,
             )
+            LabeledSlider(
+                label = "Линия фокуса: ${(profile.cueLine * 100).roundToInt()}% высоты",
+                value = profile.cueLine,
+                valueRange = 0.15f..0.60f,
+                onValueChange = viewModel::onCueLineChange,
+            )
+            LabeledSlider(
+                label = "Выдох: ${profile.breathMs} мс",
+                value = profile.breathMs.toFloat(),
+                valueRange = 0f..1500f,
+                steps = 29,
+                onValueChange = { viewModel.onBreathChange(it.roundToInt()) },
+            )
             Text("Зеркалирование", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MirrorMode.entries.forEach { mode ->
@@ -162,6 +188,18 @@ fun SettingsScreen(
             }
             OutlinedButton(onClick = viewModel::resetKeys) { Text("Сбросить клавиши") }
 
+            Text("Резервная копия", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "zip со сценариями и настройками. Импорт добавляет сценарии и заменяет настройки.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = viewModel::exportLibrary) { Text("Экспорт библиотеки") }
+                OutlinedButton(onClick = { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }) {
+                    Text("Импорт из копии")
+                }
+            }
+
             state.savedMessage?.let { message ->
                 Text(message, color = MaterialTheme.colorScheme.primary)
             }
@@ -195,10 +233,11 @@ private fun LabeledSlider(
     label: String,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int = 0,
     onValueChange: (Float) -> Unit,
 ) {
     Column {
         Text(label)
-        Slider(value = value, onValueChange = onValueChange, valueRange = valueRange)
+        Slider(value = value, onValueChange = onValueChange, valueRange = valueRange, steps = steps)
     }
 }

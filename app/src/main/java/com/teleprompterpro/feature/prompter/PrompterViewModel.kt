@@ -60,8 +60,17 @@ class PrompterViewModel @Inject constructor(
 
     private val scriptId = savedStateHandle.get<Long>(ARG_ID) ?: 0L
 
+    /** Хвост очереди сценариев (запуск «Играть очередь» из списка): идти после этого. */
+    private val queue = savedStateHandle.get<String>(ARG_QUEUE).orEmpty()
+        .split(',').mapNotNull(String::toLongOrNull).filter { it != scriptId }
+
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
+
+    private val navigateChannel = Channel<List<Long>>(1)
+
+    /** Экран заменяет себя следующим сценарием очереди (без стела копий экрана). */
+    val nextScript: Flow<List<Long>> = navigateChannel.receiveAsFlow()
 
     /** Суффиксные суммы слов: wordsFrom[i] — слов в сегментах i..end. */
     private var wordsFrom = IntArray(1)
@@ -89,6 +98,7 @@ class PrompterViewModel @Inject constructor(
             val segments = script?.let { ParseTags.parse(it.body) }.orEmpty()
             glossary = settings.glossary
             keyMap = settings.keyMap
+            settingsStore.setLastScript(scriptId)
             wordsFrom = IntArray(segments.size + 1).also { sums ->
                 for (i in segments.lastIndex downTo 0) {
                     sums[i] = sums[i + 1] + wordCount(segments[i].text)
@@ -138,6 +148,7 @@ class PrompterViewModel @Inject constructor(
         playing = false
         voiceJob?.cancel()
         _state.update { it.copy(finished = true, remainingSec = 0, playing = false) }
+        if (queue.isNotEmpty()) navigateChannel.trySend(queue)
     }
 
     fun onRestart() {
@@ -147,6 +158,12 @@ class PrompterViewModel @Inject constructor(
     }
 
     fun onLoopToggle() = _state.update { it.copy(loop = !it.loop) }
+
+    /** Размер шрифта reading-сессии (не профиля): тот же приём, что у wpm ±. */
+    fun onFontDelta(delta: Float) = _state.update { st ->
+        val p = st.profile ?: return@update st
+        st.copy(profile = p.copy(fontSizeSp = (p.fontSizeSp + delta).coerceIn(14f, 64f)))
+    }
 
     /** Панель: следующий профиль по кругу — закрепляется за этим сценарием. */
     fun onProfileNext() {
@@ -280,5 +297,6 @@ class PrompterViewModel @Inject constructor(
 
     companion object {
         const val ARG_ID = "id"
+        const val ARG_QUEUE = "queue"
     }
 }

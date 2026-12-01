@@ -3,11 +3,13 @@ package com.teleprompterpro.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.teleprompterpro.domain.control.KeyAction
 import com.teleprompterpro.domain.control.KeyMapCodec
 import com.teleprompterpro.domain.model.ReadingProfile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -78,12 +80,20 @@ class SettingsStore @Inject constructor(
         }
     }
 
+    /** Последний открытый сценарий — для запуска overlay из Quick Settings. */
+    suspend fun setLastScript(id: Long) {
+        dataStore.edit { it[KEY_LAST_SCRIPT] = id }
+    }
+
+    suspend fun lastScript(): Long? = dataStore.data.first()[KEY_LAST_SCRIPT]
+
     private companion object {
         val KEY_PROFILES = stringPreferencesKey("profiles")
         val KEY_ACTIVE = stringPreferencesKey("activeProfile")
         val KEY_GLOSSARY = stringPreferencesKey("glossary")
         val KEY_KEYMAP = stringPreferencesKey("keyMap")
         val KEY_SCRIPT_PROFILES = stringPreferencesKey("scriptProfiles")
+        val KEY_LAST_SCRIPT = longPreferencesKey("lastScript")
         val DefaultProfiles = listOf(ReadingProfile(name = "Основной"))
     }
 }

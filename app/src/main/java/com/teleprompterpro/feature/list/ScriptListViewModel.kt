@@ -1,6 +1,7 @@
 package com.teleprompterpro.feature.list
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
@@ -53,6 +54,8 @@ class ScriptListViewModel @Inject constructor(
         val activeFolderId: Long? = null,
         val query: String = "",
         val loaded: Boolean = false,
+        /** Очередь чтения: id в порядке запуска, живёт пока открыт список. */
+        val queue: List<Long> = emptyList(),
     )
 
     sealed interface NavEvent {
@@ -62,14 +65,20 @@ class ScriptListViewModel @Inject constructor(
     private data class Filter(val query: String = "", val folderId: Long? = null)
 
     private val filter = MutableStateFlow(Filter())
+    private val queue = MutableStateFlow(emptyList<Long>())
     private val navChannel = Channel<NavEvent>(capacity = 64)
     val navEvents = navChannel.receiveAsFlow()
+
+    /** Готовый к выгрузке .txt: имя файла + тело; экран открывает SAF «Сохранить как». */
+    private val exportReq = MutableStateFlow<Pair<String, ByteArray>?>(null)
+    val export: StateFlow<Pair<String, ByteArray>?> = exportReq
 
     val uiState: StateFlow<UiState> = combine(
         filter.debounce(250.milliseconds).flatMapLatest { f -> rowsFlow(f) },
         folders.observeAll(),
         filter,
-    ) { rows, folderList, f ->
+        queue,
+    ) { rows, folderList, f, q ->
         val names = folderList.associate { it.id to it.name }
         UiState(
             rows = rows.map { s -> Row(s.id, s.title, s.updatedAt, s.folderId?.let(names::get)) },
@@ -77,6 +86,7 @@ class ScriptListViewModel @Inject constructor(
             activeFolderId = f.folderId,
             query = f.query,
             loaded = true,
+            queue = q,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
 
@@ -131,5 +141,35 @@ class ScriptListViewModel @Inject constructor(
 
     fun onDeleteFolder(id: Long) {
         viewModelScope.launch { folders.delete(id) }
+    }
+
+    fun onQueueToggle(id: Long) {
+        queue.value = if (id in queue.value) queue.value - id else queue.value + id
+    }
+
+    fun onQueueCleared() {
+        queue.value = emptyList()
+    }
+
+    fun onExportScript(id: Long) {
+        viewModelScope.launch {
+            val s = scripts.byId(id) ?: return@launch
+            val name = s.title.replace(Regex("[\\\\/:*?\"<>|\\t\\r\\n]"), " ").trim()
+                .take(60).ifBlank { "scenario" }
+            exportReq.value = "$name.txt" to s.body.toByteArray()
+        }
+    }
+
+    fun writeExport(uri: Uri) {
+        val (name, bytes) = exportReq.value ?: return
+        exportReq.value = null
+        runCatching {
+            app.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                ?: error("не удалось открыть файл")
+        }.onSuccess {
+            Toast.makeText(app, "Экспортирован: $name", Toast.LENGTH_SHORT).show()
+        }.onFailure { e ->
+            Toast.makeText(app, "Экспорт не удался: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
