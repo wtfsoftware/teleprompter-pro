@@ -1,5 +1,13 @@
 package com.teleprompterpro.feature.list
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,11 +24,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -40,10 +51,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teleprompterpro.domain.model.Folder
+import com.teleprompterpro.feature.overlay.OverlayService
 import java.text.DateFormat
 import java.util.Date
 
@@ -59,6 +73,29 @@ fun ScriptListScreen(
     var deleteScriptId by remember { mutableStateOf<Long?>(null) }
     var deleteFolderId by remember { mutableStateOf<Long?>(null) }
     var showFolderDialog by remember { mutableStateOf(false) }
+    var menuScriptId by remember { mutableStateOf<Long?>(null) }
+
+    val context = LocalContext.current
+    val askNotifications =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    fun startInOverlay(id: Long) {
+        if (!Settings.canDrawOverlays(context)) {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            // Сервис стартует и без разрешения — уведомление появится после выдачи.
+            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        OverlayService.start(context, id)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.navEvents.collect { event ->
@@ -134,6 +171,23 @@ fun ScriptListScreen(
                             }
                             IconButton(onClick = { onPlayScript(row.id) }) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = "Читать")
+                            }
+                            Box {
+                                IconButton(onClick = { menuScriptId = row.id }) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "Ещё")
+                                }
+                                DropdownMenu(
+                                    expanded = menuScriptId == row.id,
+                                    onDismissRequest = { menuScriptId = null },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Читать в стекле") },
+                                        onClick = {
+                                            menuScriptId = null
+                                            startInOverlay(row.id)
+                                        },
+                                    )
+                                }
                             }
                             IconButton(onClick = { deleteScriptId = row.id }) {
                                 Icon(Icons.Default.Delete, contentDescription = "Удалить")

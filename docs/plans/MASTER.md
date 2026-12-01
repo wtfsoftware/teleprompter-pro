@@ -9,7 +9,7 @@
 | 0. Скаффолд | done 2026-12-01 | Gradle 9.6.0 wrapper, AGP 9.5.3 (built-in Kotlin), compileSdk 37+minor2, targetSdk 37, minSdk 26, Compose BOM 2026.11.01. `assembleDebug` зелёный. |
 | 1. Данные + редактор | done 2026-12-01 | Room(+FTS4 RawQuery), DataStore, Hilt, AMOLED-тема, список+редактор+настройки, импорт txt/md/docx + share-интент. 22 юнит-теста зелёные, assembleDebug зелёный. |
 | 2. Экран суфлёра | done 2026-12-01 | PrompterScroll (чистый степпер: WPM, смарт-пауза/теги, seek, finished) + 9 тестов; экран: кадр через withFrameNanos, движение только graphicsLayer(translationY), зеркало X/Y/XY + инверсия на том же слое, cue line 30%, отсчёт 3-2-1, продолжение с lastSegmentIndex, таймер+прогноз, KEEP_SCREEN_ON. 31 тест зелёный, assembleDebug зелёный. |
-| 3. Overlay | todo | |
+| 3. Overlay | done 2026-12-01 | OverlayService (LifecycleService, FGS specialUse + subtype-property, канал уведомлений, action play/pause/stop), прозрачное click-through окно TYPE_APPLICATION_OVERLAY, TextView + замер через Layout, общий PrompterScroll, зеркало/инверсия на слое View, отсчёт, сохранение позиции. Вход: меню карточки «Читать в стекле» + запрос canDrawOverlays/POST_NOTIFICATIONS. 35 тестов зелёные. |
 | 4. Voice tracking | todo | |
 | 5. Управление | todo | |
 
@@ -31,4 +31,6 @@
 | этап 2 | `android.graphics.ColorMatrix` НЕ содержит `setToScale`/`postTranslate` (это методы `androidx.compose.ui.graphics.ColorMatrix`); у платформенного — `setScale`. Инверсия собрана фабрикой `ColorFilter.colorMatrix(ColorMatrix(FloatArray))` из 4x5 массива. Смешение импортов даёт ARGUMENT_TYPE_MISMATCH. Закрыто. | done |
 | этап 2 | hilt-navigation-compose 1.4.0: `hiltViewModel` из `androidx.hilt.navigation.compose` deprecated — переехал в `androidx.hilt.lifecycle.viewmodel.compose` (тот же артефакт). Переехали все 4 экрана. Закрыто. | done |
 | этап 2 | Кадр-гигант (торможение/сворачивание) телепортировал текст: dt в кадровом цикле ограничен 50 мс (`coerceAtMost`). Закрыто. | done |
-| этап 1 | Мутационный гейт (PIT) неприменим к Android-модулю: pitest-gradle не поддерживает AGP-модули, mutmut — только Python. Апстрим-путь: вынести чистые функции (ParseTags/FtsQuery/DocxParser/ProfileCodec/ImportFiles) в отдельный Kotlin/JVM-модуль и гонять PIT на нём. Требует решения пользователя (конфликт с «один Gradle-модуль» в AGENTS.md §3). | open (решение) |
+| этап 3 | FGS specialUse: тип сообщать через ServiceCompat.startForeground только с API 34 (ниже система не знает constant specialUse — 0-safe путь из документации). Ресурса launcher-иконки в проекте нет — FGS-уведомление использует android.R.drawable.ic_menu_view; собственная иконка приложения — отдельная polish-задача. | done |
+| этап 3 | Нет launcher-иконки приложения (в res только themes.xml) — в ленчере дефолтная системная. Полирование продукта, не этап. | open (polish) |
+| этап 3 | Мутационный гейт (PIT) неприменим к Android-модулю: pitest-gradle не поддерживает AGP-модули, mutmut — только Python. Апстрим-путь: вынести чистые функции (ParseTags/FtsQuery/DocxParser/ProfileCodec/ImportFiles) в отдельный Kotlin/JVM-модуль и гонять PIT на нём. Требует решения пользователя (конфликт с «один Gradle-модуль» в AGENTS.md §3). | open (решение) |
