@@ -114,6 +114,7 @@ async function poll(){try{
 const s=await (await fetch('/api/state?t='+t)).json();
 document.getElementById('bar').innerHTML=
 '<button onclick="cmd(\'toggle\')">'+(s.playing?'Пауза':'Пуск')+'</button>'+
+'<button onclick="cmd(\'prev\')">Назад</button><button onclick="cmd(\'next\')">Вперёд</button>'+
 '<button onclick="cmd(\'down\')">-</button><button onclick="cmd(\'up\')">+</button>'+
 '<button onclick="cmd(\'restart\')">Заново</button><span> '+s.wpm+' сл/мин</span>';
 document.getElementById('seg').innerHTML=s.labels.map((l,i)=>

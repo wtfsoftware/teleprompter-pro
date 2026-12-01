@@ -35,15 +35,28 @@ class WebRemoteServerTest {
             assertEquals(401, req("$origin/", "GET").first)
             assertEquals(401, req("$origin/?t=WRONG", "GET").first)
             assertEquals(200, req("$origin/?t=SECRETTOKEN", "GET").first)
-            assertTrue(req("$origin/?t=SECRETTOKEN", "GET").second.contains("Пульт"))
+            val panel = req("$origin/?t=SECRETTOKEN", "GET").second
+            assertTrue(panel.contains("Пульт"))
+            // Кнопки шага по сегментам: вёрстка панели обязана дёргать команды prev/next.
+            assertTrue(panel.contains("Назад"))
+            assertTrue(panel.contains("Вперёд"))
+            assertTrue(panel.contains("prev"))
+            assertTrue(panel.contains("next"))
             assertEquals(401, req("$origin/api/state?t=WRONG", "GET").first)
             assertEquals("""{"playing":false,"wpm":130,"active":0,"labels":[]}""", req("$origin/api/state?t=SECRETTOKEN", "GET").second)
             assertEquals(400, req("$origin/api/cmd?t=SECRETTOKEN&cmd=nope", "POST").first)
             assertEquals(400, req("$origin/api/cmd?t=SECRETTOKEN&cmd=jump", "POST").first)
             assertEquals(200, req("$origin/api/cmd?t=SECRETTOKEN&cmd=toggle", "POST").first)
             assertEquals(200, req("$origin/api/cmd?t=SECRETTOKEN&cmd=jump&i=3", "POST").first)
+            assertEquals(200, req("$origin/api/cmd?t=SECRETTOKEN&cmd=prev", "POST").first)
+            assertEquals(200, req("$origin/api/cmd?t=SECRETTOKEN&cmd=next", "POST").first)
             assertEquals(
-                listOf(RemoteCommand.TogglePlay, RemoteCommand.Jump(3)),
+                listOf(
+                    RemoteCommand.TogglePlay,
+                    RemoteCommand.Jump(3),
+                    RemoteCommand.Prev,
+                    RemoteCommand.Next,
+                ),
                 commands.toList(),
             )
         } finally {
