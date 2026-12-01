@@ -5,6 +5,16 @@ beam-splitter стекло (зеркало X/Y/XY, инверсия), плава
 приложений, офлайн-голосовое отслеживание, Bluetooth-пульт (HID) и веб-панель
 управления с телефона/ноута.
 
+## Интерфейс
+
+| Библиотека сценариев | Редактор | Суфлёр |
+|---|---|---|
+| ![Список](docs/images/01-list.png) | ![Редактор](docs/images/02-editor.png) | ![Суфлёр](docs/images/03-prompter.png) |
+| **Веб-пульт (QR)** | **Веб-панель** | **Настройки** |
+| ![QR](docs/images/04-web-dialog.png) | ![Панель](docs/images/05-web-panel.png) | ![Настройки](docs/images/06-settings.png) |
+
+Полное руководство по функциям — [docs/GUIDE.md](docs/GUIDE.md).
+
 ## Сборка
 
 Требования: JDK 17, Android SDK с платформой `android-37.2` (compileSdk 37 + minor 2), minSdk 26.
