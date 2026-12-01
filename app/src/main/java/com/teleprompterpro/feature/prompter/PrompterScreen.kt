@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -43,10 +46,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
@@ -63,6 +71,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teleprompterpro.domain.model.MirrorMode
+import com.teleprompterpro.domain.control.RemoteCommand
 import com.teleprompterpro.domain.prompter.PrompterScroll
 import com.teleprompterpro.domain.prompter.wordCount
 import kotlinx.coroutines.delay
@@ -133,6 +142,11 @@ fun PrompterScreen(
     var activeIdx by remember(segments) { mutableIntStateOf(state.startSegment) }
     var playing by remember { mutableStateOf(false) }
     var countdown by remember(segments) { mutableIntStateOf(3) }
+    var showRemote by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+
+    // BT-пульт — HID-клавиатура: клавиши приходят сфокусированному узлу.
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     val invertFilter = InvertFilter
 
@@ -204,10 +218,37 @@ fun PrompterScreen(
         }
     }
 
+    // Команды пультов (BT HID и веб): экран владеет scroll и playing.
+    LaunchedEffect(Unit) {
+        viewModel.commands.collect { cmd ->
+            val sc = scroll.value ?: return@collect
+            fun seekTo(i: Int) {
+                sc.seek(i)
+                offsetPx.floatValue = sc.pos
+                activeIdx = sc.index
+                viewModel.onActiveSegment(sc.index)
+            }
+            when (cmd) {
+                RemoteCommand.TogglePlay -> {
+                    playing = !playing
+                    viewModel.onPlayingChanged(playing)
+                }
+                RemoteCommand.Prev -> seekTo(activeIdx - 1)
+                RemoteCommand.Next -> seekTo(activeIdx + 1)
+                is RemoteCommand.Jump -> seekTo(cmd.index)
+                RemoteCommand.Restart -> seekTo(0)
+                else -> Unit // скорость VM уже применил к профилю в состоянии
+            }
+        }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .focusRequester(focusRequester)
+            .focusable(interactionSource = remember { MutableInteractionSource() })
+            .onPreviewKeyEvent { viewModel.onKey(it.nativeKeyEvent.keyCode, it.type == KeyEventType.KeyDown) }
             .onSizeChanged { containerSize = it }
             .clickable(enabled = countdown == 0 && !state.finished) {
                 playing = !playing
@@ -313,6 +354,26 @@ fun PrompterScreen(
                     fontSize = 13.sp,
                 )
             }
+            TextButton(
+                onClick = {
+                    // Выкл — только из открытого диалога: один тап не прячет адрес случайно.
+                    if (state.remoteUrl == null) {
+                        viewModel.setRemote(true)
+                        showRemote = true
+                    } else if (showRemote) {
+                        viewModel.setRemote(false)
+                        showRemote = false
+                    } else {
+                        showRemote = true
+                    }
+                },
+            ) {
+                Text(
+                    "WEB",
+                    color = if (state.remoteUrl != null) Color(0xFF66BB6A) else Color(0xFF888888),
+                    fontSize = 13.sp,
+                )
+            }
             Spacer(Modifier.weight(1f))
             Text(formatTime(state.elapsedSec), color = Color(0xFF999999), fontSize = 14.sp)
             state.remainingSec?.let {
@@ -327,6 +388,28 @@ fun PrompterScreen(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("$countdown", color = Color.White, fontSize = 110.sp)
             }
+        }
+
+        if (showRemote) {
+            val url = state.remoteUrl
+            AlertDialog(
+                onDismissRequest = { showRemote = false },
+                containerColor = Color(0xFF111111),
+                title = { Text("Веб-пульт") },
+                text = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (url != null) {
+                            QrImage(url, 220.dp)
+                            Spacer(Modifier.height(8.dp))
+                            Text(url, fontSize = 12.sp)
+                            Text("Тот же адрес для панели и запросов, токен в ссылке.", fontSize = 12.sp)
+                        } else {
+                            Text("Не поднялся: нет локальной сети (Wi-Fi).")
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { showRemote = false }) { Text("Закрыть") } },
+            )
         }
 
         if (state.finished) {

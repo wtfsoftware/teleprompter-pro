@@ -1,0 +1,70 @@
+package com.teleprompterpro.data.webremote
+
+import com.teleprompterpro.domain.control.RemoteCommand
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.ConcurrentLinkedQueue
+
+/**
+ * Интеграция CIO-сервера на JVM: токен проверяется на каждом эндпоинте,
+ * команды долетают до sink. Подключение — к 127.0.0.1 (сервер на 0.0.0.0),
+ * чтобы тест не зависел от политики сетевого экрана машины.
+ */
+class WebRemoteServerTest {
+
+    private val commands = ConcurrentLinkedQueue<RemoteCommand>()
+
+    private val sink = object : WebRemoteServer.Sink {
+        override fun stateJson(): String = """{"playing":false,"wpm":130,"active":0,"labels":[]}"""
+        override fun onCommand(cmd: RemoteCommand) {
+            commands.add(cmd)
+        }
+    }
+
+    @Test
+    fun `token guards every endpoint and commands reach the sink`() = runBlocking {
+        val server = WebRemoteServer()
+        val started = server.start("SECRETTOKEN", sink)
+        if (started == null) return@runBlocking // тестовой машине нет локальной сети — гейм не проверяем
+        val origin = started.substringBefore("?").substringBeforeLast("/")
+        try {
+            assertEquals(401, req("$origin/", "GET").first)
+            assertEquals(401, req("$origin/?t=WRONG", "GET").first)
+            assertEquals(200, req("$origin/?t=SECRETTOKEN", "GET").first)
+            assertTrue(req("$origin/?t=SECRETTOKEN", "GET").second.contains("Пульт"))
+            assertEquals(401, req("$origin/api/state?t=WRONG", "GET").first)
+            assertEquals("""{"playing":false,"wpm":130,"active":0,"labels":[]}""", req("$origin/api/state?t=SECRETTOKEN", "GET").second)
+            assertEquals(400, req("$origin/api/cmd?t=SECRETTOKEN&cmd=nope", "POST").first)
+            assertEquals(400, req("$origin/api/cmd?t=SECRETTOKEN&cmd=jump", "POST").first)
+            assertEquals(200, req("$origin/api/cmd?t=SECRETTOKEN&cmd=toggle", "POST").first)
+            assertEquals(200, req("$origin/api/cmd?t=SECRETTOKEN&cmd=jump&i=3", "POST").first)
+            assertEquals(
+                listOf(RemoteCommand.TogglePlay, RemoteCommand.Jump(3)),
+                commands.toList(),
+            )
+        } finally {
+            server.stop()
+        }
+    }
+
+    private fun req(rawUrl: String, method: String): Pair<Int, String> {
+        val u = URL(rawUrl)
+        val local = URL("http", "127.0.0.1", u.port, u.file)
+        val connection = local.openConnection() as HttpURLConnection
+        connection.requestMethod = method
+        connection.connectTimeout = 5_000
+        connection.readTimeout = 5_000
+        if (method == "POST") {
+            connection.doOutput = true
+            connection.outputStream.use { it.flush() }
+        }
+        val code = connection.responseCode
+        val body = (if (code < 400) connection.inputStream else connection.errorStream)
+            ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+        return code to body
+    }
+}

@@ -3,6 +3,8 @@ package com.teleprompterpro.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teleprompterpro.data.settings.SettingsStore
+import com.teleprompterpro.domain.control.KeyAction
+import com.teleprompterpro.domain.control.defaultKeyMap
 import com.teleprompterpro.domain.model.MirrorMode
 import com.teleprompterpro.domain.model.ReadingProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +25,7 @@ class SettingsViewModel @Inject constructor(
         val profiles: List<ReadingProfile> = emptyList(),
         val activeIndex: Int = 0,
         val glossaryText: String = "",
+        val keyMap: Map<KeyAction, Int> = defaultKeyMap,
         val savedMessage: String? = null,
     )
 
@@ -39,6 +42,7 @@ class SettingsViewModel @Inject constructor(
                     it.name == settings.activeProfileName
                 }.coerceAtLeast(0),
                 glossaryText = settings.glossary.joinToString("\n"),
+                keyMap = settings.keyMap,
             )
         }
     }
@@ -82,6 +86,28 @@ class SettingsViewModel @Inject constructor(
                     .toList(),
             )
             _state.update { it.copy(savedMessage = "Словарь сохранён") }
+        }
+    }
+
+    /** Клавиша занята другим действием — отказ, одна клавиша = одно действие. */
+    fun rebindKey(action: KeyAction, keyCode: Int) {
+        val map = _state.value.keyMap
+        val owner = map.entries.firstOrNull { it.value == keyCode && it.key != action }?.key
+        if (owner != null) {
+            _state.update { it.copy(savedMessage = "Клавиша уже занята: ${owner.label}") }
+            return
+        }
+        val next = map + (action to keyCode)
+        viewModelScope.launch {
+            store.setKeyMap(next)
+            _state.update { it.copy(keyMap = next, savedMessage = null) }
+        }
+    }
+
+    fun resetKeys() {
+        viewModelScope.launch {
+            store.setKeyMap(defaultKeyMap)
+            _state.update { it.copy(keyMap = defaultKeyMap, savedMessage = null) }
         }
     }
 }

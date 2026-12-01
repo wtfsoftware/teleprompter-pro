@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.teleprompterpro.domain.control.KeyAction
+import com.teleprompterpro.domain.control.KeyMapCodec
 import com.teleprompterpro.domain.model.ReadingProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,6 +17,8 @@ data class AppSettings(
     val activeProfileName: String,
     /** Глобальный словарь терминов — bias распознавания и вес fuzzy match. */
     val glossary: List<String>,
+    /** Маппинг клавиш BT-пульта (HID) на действия. */
+    val keyMap: Map<KeyAction, Int> = com.teleprompterpro.domain.control.defaultKeyMap,
 )
 
 /**
@@ -43,6 +47,7 @@ class SettingsStore @Inject constructor(
                 .map(String::trim)
                 .filter(String::isNotEmpty)
                 .toList(),
+            keyMap = KeyMapCodec.decode(prefs[KEY_KEYMAP]),
         )
     }
 
@@ -59,10 +64,15 @@ class SettingsStore @Inject constructor(
         dataStore.edit { it[KEY_GLOSSARY] = terms.filter { it.isNotBlank() }.joinToString("\n") }
     }
 
+    suspend fun setKeyMap(map: Map<KeyAction, Int>) {
+        dataStore.edit { it[KEY_KEYMAP] = KeyMapCodec.encode(map) }
+    }
+
     private companion object {
         val KEY_PROFILES = stringPreferencesKey("profiles")
         val KEY_ACTIVE = stringPreferencesKey("activeProfile")
         val KEY_GLOSSARY = stringPreferencesKey("glossary")
+        val KEY_KEYMAP = stringPreferencesKey("keyMap")
         val DefaultProfiles = listOf(ReadingProfile(name = "Основной"))
     }
 }

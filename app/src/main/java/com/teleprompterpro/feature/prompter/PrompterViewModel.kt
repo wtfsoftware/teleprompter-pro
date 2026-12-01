@@ -7,6 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.teleprompterpro.data.asr.AsrEvent
 import com.teleprompterpro.data.asr.SherpaAsr
 import com.teleprompterpro.data.settings.SettingsStore
+import com.teleprompterpro.data.webremote.WebRemoteServer
+import com.teleprompterpro.domain.control.KeyAction
+import com.teleprompterpro.domain.control.RemoteCommand
+import com.teleprompterpro.domain.control.RemoteProtocol
+import com.teleprompterpro.domain.control.toRemoteCommand
 import com.teleprompterpro.domain.model.ReadingProfile
 import com.teleprompterpro.domain.prompter.SegmentTracker
 import com.teleprompterpro.domain.prompter.wordCount
@@ -15,13 +20,17 @@ import com.teleprompterpro.domain.text.ParseTags
 import com.teleprompterpro.domain.text.Segment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.security.SecureRandom
 import javax.inject.Inject
 
 @HiltViewModel
@@ -43,6 +52,8 @@ class PrompterViewModel @Inject constructor(
         val finished: Boolean = false,
         val voiceOn: Boolean = false,
         val voiceStatus: String? = null,
+        val playing: Boolean = false,
+        val remoteUrl: String? = null,
     )
 
     private val scriptId = savedStateHandle.get<Long>(ARG_ID) ?: 0L
@@ -61,12 +72,21 @@ class PrompterViewModel @Inject constructor(
     private var lastVoiceMs = 0L
     private var pendingAnchor: Int? = null
 
+    private var keyMap: Map<KeyAction, Int> = emptyMap()
+    private val commandChannel = Channel<RemoteCommand>(64)
+
+    /** Экран исполняет команды пультов: только он владеет scroll и playing. */
+    val commands: Flow<RemoteCommand> = commandChannel.receiveAsFlow()
+
+    private val remote = WebRemoteServer()
+
     init {
         viewModelScope.launch {
             val script = scripts.byId(scriptId)
             val settings = settingsStore.settings.first()
             val segments = script?.let { ParseTags.parse(it.body) }.orEmpty()
             glossary = settings.glossary
+            keyMap = settings.keyMap
             wordsFrom = IntArray(segments.size + 1).also { sums ->
                 for (i in segments.lastIndex downTo 0) {
                     sums[i] = sums[i + 1] + wordCount(segments[i].text)
@@ -100,6 +120,7 @@ class PrompterViewModel @Inject constructor(
 
     fun onPlayingChanged(value: Boolean) {
         playing = value
+        _state.update { it.copy(playing = value) }
     }
 
     fun onActiveSegment(index: Int) {
@@ -112,7 +133,7 @@ class PrompterViewModel @Inject constructor(
     fun onFinish() {
         playing = false
         voiceJob?.cancel()
-        _state.update { it.copy(finished = true, remainingSec = 0) }
+        _state.update { it.copy(finished = true, remainingSec = 0, playing = false) }
     }
 
     fun onRestart() {
@@ -170,6 +191,64 @@ class PrompterViewModel @Inject constructor(
 
     fun voiceUnavailable(cause: String) {
         _state.update { it.copy(voiceOn = false, voiceStatus = cause) }
+    }
+
+    /** BT-пульт (HID-клавиатура): клавиша из маппинга = команда. true — съедена. */
+    fun onKey(keyCode: Int, down: Boolean): Boolean {
+        if (!down) return false
+        val action = keyMap.entries.firstOrNull { it.value == keyCode }?.key ?: return false
+        onRemote(toRemoteCommand(action))
+        return true
+    }
+
+    /** Скорость меняет сам VM (профиль в состоянии), остальное исполняет экран. */
+    fun onRemote(cmd: RemoteCommand) {
+        when (cmd) {
+            RemoteCommand.SpeedUp, RemoteCommand.SpeedDown -> _state.update { st ->
+                val p = st.profile ?: return@update st
+                st.copy(profile = p.copy(wpm = (p.wpm + if (cmd == RemoteCommand.SpeedUp) 10 else -10).coerceIn(40, 600)))
+            }
+            RemoteCommand.Restart -> onRestart()
+            else -> Unit
+        }
+        commandChannel.trySend(cmd)
+    }
+
+    /** Веб-панель: токен на сессию, адрес приходит от сервера (порт свободный). */
+    fun setRemote(enabled: Boolean) {
+        if (enabled == (state.value.remoteUrl != null)) return
+        if (!enabled) {
+            remote.stop()
+            _state.update { it.copy(remoteUrl = null) }
+            return
+        }
+        val token = ByteArray(4).also { SecureRandom().nextBytes(it) }
+            .joinToString("") { "%02X".format(it) }
+        viewModelScope.launch {
+            val url = remote.start(
+                token,
+                object : WebRemoteServer.Sink {
+                    override fun stateJson(): String {
+                        val st = state.value
+                        return RemoteProtocol.stateJson(
+                            playing = playing,
+                            wpm = st.profile?.wpm ?: 0,
+                            active = activeIndex,
+                            labels = st.segments.map { RemoteProtocol.segmentLabel(it.text) },
+                        )
+                    }
+
+                    override fun onCommand(cmd: RemoteCommand) {
+                        this@PrompterViewModel.onRemote(cmd)
+                    }
+                },
+            )
+            _state.update { it.copy(remoteUrl = url) }
+        }
+    }
+
+    override fun onCleared() {
+        remote.stop()
     }
 
     /** Сохраняется позиция на смену сегмента и при выходе с экрана (см. DisposableEffect в Screen). */
