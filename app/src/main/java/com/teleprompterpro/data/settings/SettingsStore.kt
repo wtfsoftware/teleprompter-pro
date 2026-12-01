@@ -1,13 +1,16 @@
 package com.teleprompterpro.data.settings
 
+import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.teleprompterpro.R
 import com.teleprompterpro.domain.control.KeyAction
 import com.teleprompterpro.domain.control.KeyMapCodec
 import com.teleprompterpro.domain.model.ReadingProfile
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -33,6 +36,7 @@ data class AppSettings(
 @Singleton
 class SettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
+    @ApplicationContext private val context: Context,
 ) {
 
     val settings: Flow<AppSettings> = dataStore.data.map { prefs ->
@@ -40,7 +44,7 @@ class SettingsStore @Inject constructor(
             .lineSequence()
             .mapNotNull(ProfileCodec::decode)
             .toList()
-            .ifEmpty { DefaultProfiles }
+            .ifEmpty { listOf(ReadingProfile(name = context.getString(R.string.profile_default))) }
         AppSettings(
             profiles = profiles,
             activeProfileName = prefs[KEY_ACTIVE]
@@ -57,7 +61,7 @@ class SettingsStore @Inject constructor(
     }
 
     suspend fun saveProfiles(profiles: List<ReadingProfile>) {
-        require(profiles.isNotEmpty()) { "должен остаться хотя бы один профиль" }
+        require(profiles.isNotEmpty()) { context.getString(R.string.err_profile_required) }
         dataStore.edit { it[KEY_PROFILES] = profiles.joinToString("\n", transform = ProfileCodec::encode) }
     }
 
@@ -94,7 +98,6 @@ class SettingsStore @Inject constructor(
         val KEY_KEYMAP = stringPreferencesKey("keyMap")
         val KEY_SCRIPT_PROFILES = stringPreferencesKey("scriptProfiles")
         val KEY_LAST_SCRIPT = longPreferencesKey("lastScript")
-        val DefaultProfiles = listOf(ReadingProfile(name = "Основной"))
     }
 }
 

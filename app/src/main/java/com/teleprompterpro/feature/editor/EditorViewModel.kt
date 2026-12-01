@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teleprompterpro.R
 import com.teleprompterpro.data.imports.ImportFiles
 import com.teleprompterpro.domain.repository.ScriptRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -82,10 +83,10 @@ class EditorViewModel @Inject constructor(
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { stream ->
                         ImportFiles.read(null, context.contentResolver.getType(uri), stream)
-                    } ?: error("не удалось открыть файл")
+                    } ?: error(context.getString(R.string.err_open_file))
                 }
             }.onSuccess { onImportText(it.trim()) }
-                .onFailure { events.send(Event.ImportFailed(it.message ?: "ошибка чтения")) }
+                .onFailure { events.send(Event.ImportFailed(it.message ?: context.getString(R.string.err_read))) }
         }
     }
 
@@ -116,7 +117,7 @@ class EditorViewModel @Inject constructor(
 
     private fun deriveTitle(body: String): String =
         body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }
-            .orEmpty().take(60).trimEnd('.', '!', '?').ifEmpty { "Новый сценарий" }
+            .orEmpty().take(60).trimEnd('.', '!', '?').ifEmpty { context.getString(R.string.new_script) }
 
     companion object {
         const val ARG_ID = "id"

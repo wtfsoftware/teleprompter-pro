@@ -54,10 +54,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teleprompterpro.R
 import com.teleprompterpro.domain.model.Folder
 import com.teleprompterpro.feature.overlay.OverlayService
 import java.text.DateFormat
@@ -129,18 +131,18 @@ fun ScriptListScreen(
                                 viewModel.onQueueCleared()
                             },
                         ) {
-                            Text("Очередь (${state.queue.size})")
+                            Text(stringResource(R.string.queue_count, state.queue.size))
                         }
                     }
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = viewModel::onCreateScript) {
-                Icon(Icons.Default.Add, contentDescription = "Новый сценарий")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_script))
             }
         },
     ) { padding ->
@@ -151,7 +153,7 @@ fun ScriptListScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp),
-                placeholder = { Text("Поиск по всем сценариям") },
+                placeholder = { Text(stringResource(R.string.search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
             )
@@ -164,7 +166,7 @@ fun ScriptListScreen(
             )
             if (state.rows.isEmpty() && state.loaded) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Нет сценариев", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.no_scripts), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
@@ -192,32 +194,32 @@ fun ScriptListScreen(
                                 )
                             }
                             IconButton(onClick = { onPlayScript(row.id, emptyList()) }) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = "Читать")
+                                Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.read))
                             }
                             Box {
                                 IconButton(onClick = { menuScriptId = row.id }) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "Ещё")
+                                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.more))
                                 }
                                 DropdownMenu(
                                     expanded = menuScriptId == row.id,
                                     onDismissRequest = { menuScriptId = null },
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Читать в стекле") },
+                                        text = { Text(stringResource(R.string.read_in_glass)) },
                                         onClick = {
                                             menuScriptId = null
                                             startInOverlay(row.id)
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(if (row.id in state.queue) "Убрать из очереди" else "В очередь") },
+                                        text = { Text(if (row.id in state.queue) stringResource(R.string.remove_from_queue) else stringResource(R.string.add_to_queue)) },
                                         onClick = {
                                             menuScriptId = null
                                             viewModel.onQueueToggle(row.id)
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text("Экспорт .txt") },
+                                        text = { Text(stringResource(R.string.export_txt)) },
                                         onClick = {
                                             menuScriptId = null
                                             viewModel.onExportScript(row.id)
@@ -227,7 +229,7 @@ fun ScriptListScreen(
                                         HorizontalDivider()
                                         state.folders.forEach { f ->
                                             DropdownMenuItem(
-                                                text = { Text("В папку: ${f.name}") },
+                                                text = { Text(stringResource(R.string.move_to_folder, f.name)) },
                                                 onClick = {
                                                     menuScriptId = null
                                                     viewModel.onMoveToFolder(row.id, f.id)
@@ -236,7 +238,7 @@ fun ScriptListScreen(
                                         }
                                         if (row.folderName != null) {
                                             DropdownMenuItem(
-                                                text = { Text("Без папки") },
+                                                text = { Text(stringResource(R.string.no_folder)) },
                                                 onClick = {
                                                     menuScriptId = null
                                                     viewModel.onMoveToFolder(row.id, null)
@@ -247,7 +249,7 @@ fun ScriptListScreen(
                                 }
                             }
                             IconButton(onClick = { deleteScriptId = row.id }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Удалить")
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
                             }
                         }
                     }
@@ -259,15 +261,15 @@ fun ScriptListScreen(
     deleteScriptId?.let { id ->
         AlertDialog(
             onDismissRequest = { deleteScriptId = null },
-            title = { Text("Удалить сценарий?") },
+            title = { Text(stringResource(R.string.delete_script_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onDeleteScript(id)
                     deleteScriptId = null
-                }) { Text("Удалить") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteScriptId = null }) { Text("Отмена") }
+                TextButton(onClick = { deleteScriptId = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -275,16 +277,16 @@ fun ScriptListScreen(
     deleteFolderId?.let { id ->
         AlertDialog(
             onDismissRequest = { deleteFolderId = null },
-            title = { Text("Удалить папку?") },
-            text = { Text("Сценарии из неё останутся без папки.") },
+            title = { Text(stringResource(R.string.delete_folder_confirm)) },
+            text = { Text(stringResource(R.string.delete_folder_note)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onDeleteFolder(id)
                     deleteFolderId = null
-                }) { Text("Удалить") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteFolderId = null }) { Text("Отмена") }
+                TextButton(onClick = { deleteFolderId = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -293,7 +295,7 @@ fun ScriptListScreen(
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showFolderDialog = false },
-            title = { Text("Новая папка") },
+            title = { Text(stringResource(R.string.new_folder)) },
             text = {
                 OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
             },
@@ -303,10 +305,10 @@ fun ScriptListScreen(
                         if (name.isNotBlank()) viewModel.onCreateFolder(name.trim())
                         showFolderDialog = false
                     },
-                ) { Text("Создать") }
+                ) { Text(stringResource(R.string.create)) }
             },
             dismissButton = {
-                TextButton(onClick = { showFolderDialog = false }) { Text("Отмена") }
+                TextButton(onClick = { showFolderDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -328,7 +330,7 @@ private fun FolderChips(
             FilterChip(
                 selected = activeFolderId == null,
                 onClick = { onSelect(null) },
-                label = { Text("Все") },
+                label = { Text(stringResource(R.string.folder_all)) },
             )
         }
         items(folders, key = { it.id }) { folder ->
@@ -343,7 +345,7 @@ private fun FolderChips(
                 FilterChip(
                     selected = false,
                     onClick = { onDelete(activeFolderId) },
-                    label = { Text("Удалить папку") },
+                    label = { Text(stringResource(R.string.delete_folder)) },
                     leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
                 )
             }
@@ -352,7 +354,7 @@ private fun FolderChips(
             FilterChip(
                 selected = false,
                 onClick = onAdd,
-                label = { Text("+ папка") },
+                label = { Text(stringResource(R.string.add_folder)) },
                 leadingIcon = { Icon(Icons.Default.Create, contentDescription = null) },
             )
         }

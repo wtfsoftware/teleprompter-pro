@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Retour</string>
+    <string name="cancel">Annuler</string>
+    <string name="delete">Supprimer</string>
+    <string name="save">Enregistrer</string>
+    <string name="close">Fermer</string>
+    <string name="create">Créer</string>
+
+    <string name="queue_count">File d\'attente (%1$d)</string>
+    <string name="settings">Paramètres</string>
+    <string name="new_script">Nouveau script</string>
+    <string name="search_hint">Rechercher tous les scripts</string>
+    <string name="no_scripts">Aucun script</string>
+    <string name="read">Lire</string>
+    <string name="more">Plus</string>
+    <string name="read_in_glass">Lecture à travers le verre</string>
+    <string name="remove_from_queue">Retirer de la file</string>
+    <string name="add_to_queue">Ajouter à la file</string>
+    <string name="export_txt">Exporter .txt</string>
+    <string name="move_to_folder">Vers le dossier : %1$s</string>
+    <string name="no_folder">Sans dossier</string>
+    <string name="delete_script_confirm">Supprimer le script ?</string>
+    <string name="delete_folder_confirm">Supprimer le dossier ?</string>
+    <string name="delete_folder_note">Ses scripts resteront sans dossier.</string>
+    <string name="new_folder">Nouveau dossier</string>
+    <string name="folder_all">Tous</string>
+    <string name="delete_folder">Supprimer le dossier</string>
+    <string name="add_folder">+ dossier</string>
+
+    <string name="editor_title">Éditeur</string>
+    <string name="import_action">Importer</string>
+    <string name="title_hint">Titre</string>
+    <string name="body_hint">Texte. Balises : [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
+    <string name="err_open_file">impossible d\'ouvrir le fichier</string>
+    <string name="err_read">erreur de lecture</string>
+    <string name="import_failed">Échec de l\'import : %1$s</string>
+    <string name="export_done">Exporté : %1$s</string>
+    <string name="export_failed">Échec de l\'export : %1$s</string>
+
+    <string name="need_mic_permission">Permission micro refusée</string>
+    <string name="empty_script">Script vide</string>
+    <string name="loading">Chargement…</string>
+    <string name="exit">Quitter</string>
+    <string name="restart">Recommencer</string>
+    <string name="quit">Sortir</string>
+    <string name="web_remote">Télécommande web</string>
+    <string name="web_remote_note">Même adresse pour le panneau et les requêtes, token dans le lien.</string>
+    <string name="web_remote_down">Non démarré : pas de réseau local (Wi-Fi).</string>
+    <string name="script_finished">Script terminé</string>
+    <string name="voice_unavailable">Voix indisponible : %1$s</string>
+    <string name="qr_unavailable">QR indisponible</string>
+    <string name="qr_desc">QR de la télécommande web</string>
+
+    <string name="profiles_title">Profils de lecture</string>
+    <string name="add_profile">Ajouter un profil</string>
+    <string name="remove_profile">Supprimer le profil</string>
+    <string name="profile_name">Nom du profil</string>
+    <string name="speed_fmt">Vitesse : %1$d mpm</string>
+    <string name="font_fmt">Police : %1$d sp</string>
+    <string name="line_spacing_fmt">Interligne : %1$.2f</string>
+    <string name="cue_line_fmt">Ligne de focus : %1$d%% de la hauteur</string>
+    <string name="breath_fmt">Souffle : %1$d ms</string>
+    <string name="mirror_title">Miroir</string>
+    <string name="invert_color">Inversion des couleurs</string>
+    <string name="save_profiles">Enregistrer les profils</string>
+    <string name="glossary_hint">Glossaire (un par ligne)</string>
+    <string name="save_glossary">Enregistrer le glossaire</string>
+    <string name="remote_bt_title">Télécommande (touche BT-HID)</string>
+    <string name="reset_keys">Réinitialiser les touches</string>
+    <string name="backup_title">Sauvegarde</string>
+    <string name="backup_note">Zip avec scripts et réglages. L\'import ajoute des scripts et remplace les réglages.</string>
+    <string name="export_library">Exporter la bibliothèque</string>
+    <string name="import_backup">Importer une sauvegarde</string>
+    <string name="press_remote_key">Appuyez sur une touche de la télécommande</string>
+    <string name="profile_new">Profil %1$d</string>
+    <string name="profiles_unique">Les noms de profils doivent être uniques</string>
+    <string name="profiles_saved">Profils enregistrés</string>
+    <string name="glossary_saved">Glossaire enregistré</string>
+    <string name="backup_saved">Sauvegarde enregistrée</string>
+    <string name="backup_imported">Importés : %1$d scripts</string>
+    <string name="key_taken">Touche déjà utilisée : %1$s</string>
+    <string name="profile_default">Principal</string>
+    <string name="err_profile_required">il doit rester au moins un profil</string>
+    <string name="key_play_pause">Lecture/pause</string>
+    <string name="key_speed_up">Accélérer</string>
+    <string name="key_speed_down">Ralentir</string>
+    <string name="key_restart">Recommencer</string>
+    <string name="key_prev_segment">Segment précédent</string>
+    <string name="key_next_segment">Segment suivant</string>
+
+    <string name="prompter_title">Prompteur</string>
+    <string name="notif_playing">Lecture</string>
+    <string name="notif_paused">Pause</string>
+    <string name="notif_play">Lecture</string>
+    <string name="notif_stop">Stop</string>
+    <string name="tile_qs_label">Prompteur dans le verre</string>
+
+    <string name="asr_no_permission">RECORD_AUDIO non accordée</string>
+    <string name="asr_no_mic">microphone indisponible</string>
+</resources>

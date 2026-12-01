@@ -1,9 +1,11 @@
 package com.teleprompterpro.feature.prompter
 
+import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teleprompterpro.R
 import com.teleprompterpro.data.asr.AsrEvent
 import com.teleprompterpro.data.asr.SherpaAsr
 import com.teleprompterpro.data.settings.SettingsStore
@@ -19,6 +21,7 @@ import com.teleprompterpro.domain.repository.ScriptRepository
 import com.teleprompterpro.domain.text.ParseTags
 import com.teleprompterpro.domain.text.Segment
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -39,6 +42,7 @@ class PrompterViewModel @Inject constructor(
     private val scripts: ScriptRepository,
     private val settingsStore: SettingsStore,
     private val asr: SherpaAsr,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     data class UiState(
@@ -190,7 +194,7 @@ class PrompterViewModel @Inject constructor(
             asr.start(glossary).collect { event ->
                 when (event) {
                     is AsrEvent.Failure -> {
-                        _state.update { it.copy(voiceOn = false, voiceStatus = "Голос недоступен: ${event.cause}") }
+                        _state.update { it.copy(voiceOn = false, voiceStatus = context.getString(R.string.voice_unavailable, event.cause)) }
                     }
                     is AsrEvent.Hypothesis -> {
                         val now = SystemClock.elapsedRealtime()

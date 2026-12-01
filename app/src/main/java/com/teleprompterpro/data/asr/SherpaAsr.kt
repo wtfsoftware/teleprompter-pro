@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import com.teleprompterpro.R
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
@@ -66,12 +67,12 @@ class SherpaAsr @Inject constructor(
             val rec = try {
                 AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SampleRate, CHANNEL, ENCODING, minBuf * 2)
             } catch (t: SecurityException) {
-                emit(AsrEvent.Failure("RECORD_AUDIO не выдан"))
+                emit(AsrEvent.Failure(context.getString(R.string.asr_no_permission)))
                 return@flow
             }
             record = rec
             if (rec.state != AudioRecord.STATE_INITIALIZED) {
-                emit(AsrEvent.Failure("микрофон недоступен"))
+                emit(AsrEvent.Failure(context.getString(R.string.asr_no_mic)))
                 return@flow
             }
             val st = recognizer.createStream(glossary.joinToString(" ") { it.trim() })

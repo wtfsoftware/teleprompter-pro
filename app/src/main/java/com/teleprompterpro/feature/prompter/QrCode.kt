@@ -10,7 +10,9 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import com.teleprompterpro.R
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -38,11 +40,11 @@ fun QrImage(text: String, size: Dp) {
     val px = with(LocalDensity.current) { size.roundToPx() }
     val bitmap = remember(text, px) { encodeQrBitmap(text, px) }
     if (bitmap == null) {
-        Text("QR недоступен", color = ComposeColor.Red)
+        Text(stringResource(R.string.qr_unavailable), color = ComposeColor.Red)
     } else {
         Image(
             bitmap = bitmap.asImageBitmap(),
-            contentDescription = "QR адреса веб-пульта",
+            contentDescription = stringResource(R.string.qr_desc),
             contentScale = ContentScale.Fit,
         )
     }

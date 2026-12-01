@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">返回</string>
+    <string name="cancel">取消</string>
+    <string name="delete">删除</string>
+    <string name="save">保存</string>
+    <string name="close">关闭</string>
+    <string name="create">创建</string>
+
+    <string name="queue_count">队列 (%1$d)</string>
+    <string name="settings">设置</string>
+    <string name="new_script">新建文稿</string>
+    <string name="search_hint">搜索全部文稿</string>
+    <string name="no_scripts">暂无文稿</string>
+    <string name="read">朗读</string>
+    <string name="more">更多</string>
+    <string name="read_in_glass">透过玻璃朗读</string>
+    <string name="remove_from_queue">移出队列</string>
+    <string name="add_to_queue">加入队列</string>
+    <string name="export_txt">导出 .txt</string>
+    <string name="move_to_folder">移入文件夹：%1$s</string>
+    <string name="no_folder">无文件夹</string>
+    <string name="delete_script_confirm">删除文稿？</string>
+    <string name="delete_folder_confirm">删除文件夹？</string>
+    <string name="delete_folder_note">其中的文稿将变为无文件夹状态。</string>
+    <string name="new_folder">新建文件夹</string>
+    <string name="folder_all">全部</string>
+    <string name="delete_folder">删除文件夹</string>
+    <string name="add_folder">+ 文件夹</string>
+
+    <string name="editor_title">编辑器</string>
+    <string name="import_action">导入</string>
+    <string name="title_hint">标题</string>
+    <string name="body_hint">正文。标签：[ПАУЗА 3с]、[УСКОРИТЬ]、[ЗАМЕДЛИТЬ]</string>
+    <string name="err_open_file">无法打开文件</string>
+    <string name="err_read">读取错误</string>
+    <string name="import_failed">导入失败：%1$s</string>
+    <string name="export_done">已导出：%1$s</string>
+    <string name="export_failed">导出失败：%1$s</string>
+
+    <string name="need_mic_permission">没有麦克风权限</string>
+    <string name="empty_script">文稿为空</string>
+    <string name="loading">加载中…</string>
+    <string name="exit">退出</string>
+    <string name="restart">重新开始</string>
+    <string name="quit">退出</string>
+    <string name="web_remote">网页遥控器</string>
+    <string name="web_remote_note">面板与请求使用同一地址，链接含令牌。</string>
+    <string name="web_remote_down">无法启动：没有本地网络（Wi-Fi）。</string>
+    <string name="script_finished">文稿朗读完毕</string>
+    <string name="voice_unavailable">语音不可用：%1$s</string>
+    <string name="qr_unavailable">无法生成二维码</string>
+    <string name="qr_desc">网页遥控器二维码</string>
+
+    <string name="profiles_title">朗读方案</string>
+    <string name="add_profile">添加方案</string>
+    <string name="remove_profile">删除方案</string>
+    <string name="profile_name">方案名称</string>
+    <string name="speed_fmt">速度：%1$d 词/分</string>
+    <string name="font_fmt">字号：%1$d sp</string>
+    <string name="line_spacing_fmt">行距：%1$.2f</string>
+    <string name="cue_line_fmt">聚焦线：高度 %1$d%%</string>
+    <string name="breath_fmt">换气停顿：%1$d 毫秒</string>
+    <string name="mirror_title">镜像</string>
+    <string name="invert_color">颜色反转</string>
+    <string name="save_profiles">保存方案</string>
+    <string name="glossary_hint">术语词典（每行一个）</string>
+    <string name="save_glossary">保存词典</string>
+    <string name="remote_bt_title">遥控器（BT-HID 按键）</string>
+    <string name="reset_keys">重置按键</string>
+    <string name="backup_title">备份</string>
+    <string name="backup_note">包含文稿与设置的 zip。导入会添加文稿并替换设置。</string>
+    <string name="export_library">导出文库</string>
+    <string name="import_backup">从备份导入</string>
+    <string name="press_remote_key">请按下遥控器按键</string>
+    <string name="profile_new">方案 %1$d</string>
+    <string name="profiles_unique">方案名称必须唯一</string>
+    <string name="profiles_saved">方案已保存</string>
+    <string name="glossary_saved">词典已保存</string>
+    <string name="backup_saved">备份已保存</string>
+    <string name="backup_imported">已导入 %1$d 篇文稿</string>
+    <string name="key_taken">按键已被占用：%1$s</string>
+    <string name="profile_default">主方案</string>
+    <string name="err_profile_required">至少要保留一个方案</string>
+    <string name="key_play_pause">播放/暂停</string>
+    <string name="key_speed_up">加速</string>
+    <string name="key_speed_down">减速</string>
+    <string name="key_restart">重新开始</string>
+    <string name="key_prev_segment">上一段</string>
+    <string name="key_next_segment">下一段</string>
+
+    <string name="prompter_title">提词器</string>
+    <string name="notif_playing">播放中</string>
+    <string name="notif_paused">已暂停</string>
+    <string name="notif_play">播放</string>
+    <string name="notif_stop">停止</string>
+    <string name="tile_qs_label">玻璃提词器</string>
+
+    <string name="asr_no_permission">未授予 RECORD_AUDIO 权限</string>
+    <string name="asr_no_mic">麦克风不可用</string>
+</resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teleprompterpro.R
 import com.teleprompterpro.data.backup.Backup
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.domain.control.KeyAction
@@ -69,7 +70,7 @@ class SettingsViewModel @Inject constructor(
     fun onProfileAdd() = _state.update { s ->
         val src = s.profiles.getOrNull(s.activeIndex) ?: return@update s
         val used = s.profiles.map { it.name }.toSet()
-        val name = generateSequence(1) { it + 1 }.map { "Профиль $it" }.first { it !in used }
+        val name = generateSequence(1) { it + 1 }.map { app.getString(R.string.profile_new, it) }.first { it !in used }
         s.copy(profiles = s.profiles + src.copy(name = name), activeIndex = s.profiles.size)
     }
 
@@ -95,12 +96,12 @@ class SettingsViewModel @Inject constructor(
             if (profiles.map { it.name }.distinct().size != profiles.size ||
                 profiles.any { it.name.isEmpty() }
             ) {
-                _state.update { it.copy(savedMessage = "Имена профилей должны быть уникальны") }
+                _state.update { it.copy(savedMessage = app.getString(R.string.profiles_unique)) }
                 return@launch
             }
             store.saveProfiles(profiles)
             store.setActiveProfile(profiles[_state.value.activeIndex].name)
-            _state.update { it.copy(savedMessage = "Профили сохранены") }
+            _state.update { it.copy(savedMessage = app.getString(R.string.profiles_saved)) }
         }
     }
 
@@ -112,7 +113,7 @@ class SettingsViewModel @Inject constructor(
                     .filter { it.isNotEmpty() }
                     .toList(),
             )
-            _state.update { it.copy(savedMessage = "Словарь сохранён") }
+            _state.update { it.copy(savedMessage = app.getString(R.string.glossary_saved)) }
         }
     }
 
@@ -136,11 +137,11 @@ class SettingsViewModel @Inject constructor(
         _state.update { it.copy(pendingExport = null) }
         runCatching {
             app.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                ?: error("не удалось открыть файл")
+                ?: error(app.getString(R.string.err_open_file))
         }.onSuccess {
-            _state.update { s -> s.copy(savedMessage = "Резервная копия сохранена") }
+            _state.update { s -> s.copy(savedMessage = app.getString(R.string.backup_saved)) }
         }.onFailure { e ->
-            _state.update { s -> s.copy(savedMessage = "Экспорт не удался: ${e.message}") }
+            _state.update { s -> s.copy(savedMessage = app.getString(R.string.export_failed, e.message)) }
         }
     }
 
@@ -149,7 +150,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 val backup = app.contentResolver.openInputStream(uri)?.use(Backup::read)
-                    ?: error("не удалось открыть файл")
+                    ?: error(app.getString(R.string.err_open_file))
                 backup.scripts.forEach { library.save(Script(title = it.title, body = it.body)) }
                 backup.profiles?.let { store.saveProfiles(it) }
                 backup.activeProfileName?.let { store.setActiveProfile(it) }
@@ -166,11 +167,11 @@ class SettingsViewModel @Inject constructor(
                         }.coerceAtLeast(0),
                         glossaryText = settings.glossary.joinToString("\n"),
                         keyMap = settings.keyMap,
-                        savedMessage = "Импортировано: ${b.scripts.size} сценариев",
+                        savedMessage = app.getString(R.string.backup_imported, b.scripts.size),
                     )
                 }
             }.onFailure { e ->
-                _state.update { it.copy(savedMessage = "Импорт не удался: ${e.message}") }
+                _state.update { it.copy(savedMessage = app.getString(R.string.import_failed, e.message)) }
             }
         }
     }
@@ -180,7 +181,7 @@ class SettingsViewModel @Inject constructor(
         val map = _state.value.keyMap
         val owner = map.entries.firstOrNull { it.value == keyCode && it.key != action }?.key
         if (owner != null) {
-            _state.update { it.copy(savedMessage = "Клавиша уже занята: ${owner.label}") }
+            _state.update { it.copy(savedMessage = app.getString(R.string.key_taken, app.getString(keyActionLabelRes(owner)))) }
             return
         }
         val next = map + (action to keyCode)

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Zurück</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="delete">Löschen</string>
+    <string name="save">Speichern</string>
+    <string name="close">Schließen</string>
+    <string name="create">Erstellen</string>
+
+    <string name="queue_count">Warteschlange (%1$d)</string>
+    <string name="settings">Einstellungen</string>
+    <string name="new_script">Neues Skript</string>
+    <string name="search_hint">Alle Skripte durchsuchen</string>
+    <string name="no_scripts">Keine Skripte</string>
+    <string name="read">Lesen</string>
+    <string name="more">Mehr</string>
+    <string name="read_in_glass">Im Glas lesen</string>
+    <string name="remove_from_queue">Aus Warteschlange entfernen</string>
+    <string name="add_to_queue">Zur Warteschlange</string>
+    <string name="export_txt">Als .txt exportieren</string>
+    <string name="move_to_folder">In Ordner: %1$s</string>
+    <string name="no_folder">Kein Ordner</string>
+    <string name="delete_script_confirm">Skript löschen?</string>
+    <string name="delete_folder_confirm">Ordner löschen?</string>
+    <string name="delete_folder_note">Die Skripte bleiben ohne Ordner.</string>
+    <string name="new_folder">Neuer Ordner</string>
+    <string name="folder_all">Alle</string>
+    <string name="delete_folder">Ordner löschen</string>
+    <string name="add_folder">+ Ordner</string>
+
+    <string name="editor_title">Editor</string>
+    <string name="import_action">Import</string>
+    <string name="title_hint">Titel</string>
+    <string name="body_hint">Text. Tags: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
+    <string name="err_open_file">Datei konnte nicht geöffnet werden</string>
+    <string name="err_read">Lesefehler</string>
+    <string name="import_failed">Import fehlgeschlagen: %1$s</string>
+    <string name="export_done">Exportiert: %1$s</string>
+    <string name="export_failed">Export fehlgeschlagen: %1$s</string>
+
+    <string name="need_mic_permission">Keine Mikrofon-Berechtigung</string>
+    <string name="empty_script">Leeres Skript</string>
+    <string name="loading">Lädt…</string>
+    <string name="exit">Verlassen</string>
+    <string name="restart">Neu starten</string>
+    <string name="quit">Beenden</string>
+    <string name="web_remote">Web-Fernbedienung</string>
+    <string name="web_remote_note">Adresse für Panel und Anfragen identisch, Token im Link.</string>
+    <string name="web_remote_down">Nicht gestartet: kein lokales Netz (WLAN).</string>
+    <string name="script_finished">Skript beendet</string>
+    <string name="voice_unavailable">Sprache nicht verfügbar: %1$s</string>
+    <string name="qr_unavailable">QR nicht verfügbar</string>
+    <string name="qr_desc">QR-Adresse der Web-Fernbedienung</string>
+
+    <string name="profiles_title">Leseprofiele</string>
+    <string name="add_profile">Profil hinzufügen</string>
+    <string name="remove_profile">Profil entfernen</string>
+    <string name="profile_name">Profilname</string>
+    <string name="speed_fmt">Tempo: %1$d WPM</string>
+    <string name="font_fmt">Schrift: %1$d sp</string>
+    <string name="line_spacing_fmt">Zeilenabstand: %1$.2f</string>
+    <string name="cue_line_fmt">Fokuslinie: %1$d%% der Höhe</string>
+    <string name="breath_fmt">Atempause: %1$d ms</string>
+    <string name="mirror_title">Spiegelung</string>
+    <string name="invert_color">Farbinversion</string>
+    <string name="save_profiles">Profile speichern</string>
+    <string name="glossary_hint">Begriffsliste (eine pro Zeile)</string>
+    <string name="save_glossary">Wörterbuch speichern</string>
+    <string name="remote_bt_title">Fernbedienung (BT-HID-Taste)</string>
+    <string name="reset_keys">Tasten zurücksetzen</string>
+    <string name="backup_title">Sicherung</string>
+    <string name="backup_note">Zip mit Skripten und Einstellungen. Import fügt Skripte hinzu und ersetzt Einstellungen.</string>
+    <string name="export_library">Bibliothek exportieren</string>
+    <string name="import_backup">Aus Sicherung importieren</string>
+    <string name="press_remote_key">Taste der Fernbedienung drücken</string>
+    <string name="profile_new">Profil %1$d</string>
+    <string name="profiles_unique">Profilnamen müssen eindeutig sein</string>
+    <string name="profiles_saved">Profile gespeichert</string>
+    <string name="glossary_saved">Wörterbuch gespeichert</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_imported">Importiert: %1$d Skripte</string>
+    <string name="key_taken">Taste bereits belegt: %1$s</string>
+    <string name="profile_default">Standard</string>
+    <string name="err_profile_required">mindestens ein Profil muss bleiben</string>
+    <string name="key_play_pause">Play/Pause</string>
+    <string name="key_speed_up">Schneller</string>
+    <string name="key_speed_down">Langsamer</string>
+    <string name="key_restart">Neu starten</string>
+    <string name="key_prev_segment">Vorheriger Abschnitt</string>
+    <string name="key_next_segment">Nächster Abschnitt</string>
+
+    <string name="prompter_title">Teleprompter</string>
+    <string name="notif_playing">Wiedergabe</string>
+    <string name="notif_paused">Pause</string>
+    <string name="notif_play">Play</string>
+    <string name="notif_stop">Stopp</string>
+    <string name="tile_qs_label">Teleprompter im Glas</string>
+
+    <string name="asr_no_permission">RECORD_AUDIO nicht erteilt</string>
+    <string name="asr_no_mic">Mikrofon nicht verfügbar</string>
+</resources>

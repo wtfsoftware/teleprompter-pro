@@ -38,9 +38,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teleprompterpro.R
 import com.teleprompterpro.domain.control.KeyAction
 import com.teleprompterpro.domain.model.MirrorMode
 import kotlin.math.roundToInt
@@ -67,10 +69,10 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Настройки") },
+                title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -85,7 +87,7 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Профили чтения", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.profiles_title), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.profiles.forEachIndexed { index, p ->
                     FilterChip(
@@ -95,52 +97,52 @@ fun SettingsScreen(
                     )
                 }
                 IconButton(onClick = viewModel::onProfileAdd) {
-                    Icon(Icons.Default.Add, contentDescription = "Добавить профиль")
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_profile))
                 }
                 if (state.profiles.size > 1) {
                     IconButton(onClick = viewModel::onProfileRemove) {
-                        Icon(Icons.Default.Delete, contentDescription = "Удалить профиль")
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.remove_profile))
                     }
                 }
             }
             OutlinedTextField(
                 value = profile.name,
                 onValueChange = viewModel::onNameChange,
-                label = { Text("Имя профиля") },
+                label = { Text(stringResource(R.string.profile_name)) },
                 singleLine = true,
             )
             LabeledSlider(
-                label = "Скорость: ${profile.wpm} слов/мин",
+                label = stringResource(R.string.speed_fmt, profile.wpm),
                 value = profile.wpm.toFloat(),
                 valueRange = 60f..300f,
                 onValueChange = { viewModel.onWpmChange(it.roundToInt()) },
             )
             LabeledSlider(
-                label = "Шрифт: ${profile.fontSizeSp.roundToInt()} sp",
+                label = stringResource(R.string.font_fmt, profile.fontSizeSp.roundToInt()),
                 value = profile.fontSizeSp,
                 valueRange = 14f..64f,
                 onValueChange = viewModel::onFontSizeChange,
             )
             LabeledSlider(
-                label = "Межстрочный: %.2f".format(profile.lineSpacing),
+                label = stringResource(R.string.line_spacing_fmt, profile.lineSpacing),
                 value = profile.lineSpacing,
                 valueRange = 1f..2.5f,
                 onValueChange = viewModel::onLineSpacingChange,
             )
             LabeledSlider(
-                label = "Линия фокуса: ${(profile.cueLine * 100).roundToInt()}% высоты",
+                label = stringResource(R.string.cue_line_fmt, (profile.cueLine * 100).roundToInt()),
                 value = profile.cueLine,
                 valueRange = 0.15f..0.60f,
                 onValueChange = viewModel::onCueLineChange,
             )
             LabeledSlider(
-                label = "Выдох: ${profile.breathMs} мс",
+                label = stringResource(R.string.breath_fmt, profile.breathMs),
                 value = profile.breathMs.toFloat(),
                 valueRange = 0f..1500f,
                 steps = 29,
                 onValueChange = { viewModel.onBreathChange(it.roundToInt()) },
             )
-            Text("Зеркалирование", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.mirror_title), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MirrorMode.entries.forEach { mode ->
                     FilterChip(
@@ -154,13 +156,13 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Инверсия цвета")
+                Text(stringResource(R.string.invert_color))
                 Switch(checked = profile.invert, onCheckedChange = viewModel::onInvertChange)
             }
-            OutlinedButton(onClick = viewModel::saveProfiles) { Text("Сохранить профили") }
+            OutlinedButton(onClick = viewModel::saveProfiles) { Text(stringResource(R.string.save_profiles)) }
 
             Text(
-                "Словарь терминов (по одному в строке)",
+                stringResource(R.string.glossary_hint),
                 style = MaterialTheme.typography.titleMedium,
             )
             OutlinedTextField(
@@ -169,9 +171,9 @@ fun SettingsScreen(
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedButton(onClick = viewModel::saveGlossary) { Text("Сохранить словарь") }
+            OutlinedButton(onClick = viewModel::saveGlossary) { Text(stringResource(R.string.save_glossary)) }
 
-            Text("Пульт (клавиша BT-HID)", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.remote_bt_title), style = MaterialTheme.typography.titleMedium)
             KeyAction.entries.forEach { action ->
                 TextButton(
                     onClick = { rebinding = action },
@@ -181,22 +183,22 @@ fun SettingsScreen(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(action.label)
+                        Text(stringResource(keyActionLabelRes(action)))
                         Text(state.keyMap[action]?.let(::keyName) ?: "—")
                     }
                 }
             }
-            OutlinedButton(onClick = viewModel::resetKeys) { Text("Сбросить клавиши") }
+            OutlinedButton(onClick = viewModel::resetKeys) { Text(stringResource(R.string.reset_keys)) }
 
-            Text("Резервная копия", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "zip со сценариями и настройками. Импорт добавляет сценарии и заменяет настройки.",
+                stringResource(R.string.backup_note),
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = viewModel::exportLibrary) { Text("Экспорт библиотеки") }
+                OutlinedButton(onClick = viewModel::exportLibrary) { Text(stringResource(R.string.export_library)) }
                 OutlinedButton(onClick = { openBackup.launch(arrayOf("application/zip", "application/octet-stream")) }) {
-                    Text("Импорт из копии")
+                    Text(stringResource(R.string.import_backup))
                 }
             }
 
@@ -217,9 +219,9 @@ fun SettingsScreen(
                 rebinding = null
                 true
             },
-            title = { Text(action.label) },
-            text = { Text("Нажмите клавишу пульта") },
-            confirmButton = { TextButton(onClick = { rebinding = null }) { Text("Отмена") } },
+            title = { Text(stringResource(keyActionLabelRes(action))) },
+            text = { Text(stringResource(R.string.press_remote_key)) },
+            confirmButton = { TextButton(onClick = { rebinding = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

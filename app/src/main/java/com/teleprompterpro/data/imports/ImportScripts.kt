@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.IntentCompat
+import com.teleprompterpro.R
 import com.teleprompterpro.domain.model.Script
 import com.teleprompterpro.domain.repository.ScriptRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -45,7 +46,7 @@ class ImportScripts @Inject constructor(
         val mime = context.contentResolver.getType(uri)
         val body = context.contentResolver.openInputStream(uri)?.use {
             ImportFiles.read(name, mime, it)
-        } ?: throw IllegalArgumentException("не удалось открыть $uri")
+        } ?: throw IllegalArgumentException(context.getString(R.string.err_open_file))
         scripts.save(Script(title = deriveTitle(body), body = body.trim()))
     }
 
@@ -63,6 +64,6 @@ class ImportScripts @Inject constructor(
             .orEmpty()
             .take(60)
             .trimEnd('.', '!', '?')
-        return firstLine.ifEmpty { "Новый сценарий" }
+        return firstLine.ifEmpty { context.getString(R.string.new_script) }
     }
 }

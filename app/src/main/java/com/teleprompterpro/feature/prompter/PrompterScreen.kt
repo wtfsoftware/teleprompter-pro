@@ -67,6 +67,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
@@ -79,6 +80,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teleprompterpro.R
 import com.teleprompterpro.domain.model.MirrorMode
 import com.teleprompterpro.domain.control.RemoteCommand
 import com.teleprompterpro.domain.prompter.PrompterScroll
@@ -105,8 +107,9 @@ fun PrompterScreen(
     }
 
     val context = LocalContext.current
+    val micPermissionDenied = stringResource(R.string.need_mic_permission)
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.setVoice(true) else viewModel.voiceUnavailable("Нет разрешения на микрофон")
+        if (granted) viewModel.setVoice(true) else viewModel.voiceUnavailable(micPermissionDenied)
     }
 
     val view = LocalView.current
@@ -129,7 +132,7 @@ fun PrompterScreen(
     if (profile == null || state.segments.isEmpty()) {
         Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
             Text(
-                if (state.ready) "Пустой сценарий" else "Загрузка…",
+                if (state.ready) stringResource(R.string.empty_script) else stringResource(R.string.loading),
                 color = Color(0xFF999999),
                 fontSize = 20.sp,
             )
@@ -140,7 +143,7 @@ fun PrompterScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
                 .padding(8.dp),
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Выход", tint = Color.White)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.exit), tint = Color.White)
         }
         return
     }
@@ -375,7 +378,7 @@ fun PrompterScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { viewModel.savePosition(activeIdx); onExit() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Выход", tint = Color.White)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.exit), tint = Color.White)
             }
             IconButton(
                 onClick = {
@@ -387,7 +390,7 @@ fun PrompterScreen(
                     viewModel.onRestart()
                 },
             ) {
-                Icon(Icons.Default.Refresh, contentDescription = "Сначала", tint = Color.White)
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.restart), tint = Color.White)
             }
             TextButton(
                 onClick = {
@@ -484,20 +487,20 @@ fun PrompterScreen(
             AlertDialog(
                 onDismissRequest = { showRemote = false },
                 containerColor = Color(0xFF111111),
-                title = { Text("Веб-пульт") },
+                title = { Text(stringResource(R.string.web_remote)) },
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (url != null) {
                             QrImage(url, 220.dp)
                             Spacer(Modifier.height(8.dp))
                             Text(url, fontSize = 12.sp)
-                            Text("Тот же адрес для панели и запросов, токен в ссылке.", fontSize = 12.sp)
+                            Text(stringResource(R.string.web_remote_note), fontSize = 12.sp)
                         } else {
-                            Text("Не поднялся: нет локальной сети (Wi-Fi).")
+                            Text(stringResource(R.string.web_remote_down))
                         }
                     }
                 },
-                confirmButton = { TextButton(onClick = { showRemote = false }) { Text("Закрыть") } },
+                confirmButton = { TextButton(onClick = { showRemote = false }) { Text(stringResource(R.string.close)) } },
             )
         }
 
@@ -510,7 +513,7 @@ fun PrompterScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Сценарий завершён", color = Color.White, fontSize = 24.sp)
+                Text(stringResource(R.string.script_finished), color = Color.White, fontSize = 24.sp)
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(
@@ -522,8 +525,8 @@ fun PrompterScreen(
                             countdown = 3
                             viewModel.onRestart()
                         },
-                    ) { Text("Сначала") }
-                    OutlinedButton(onClick = onExit) { Text("Выйти") }
+                    ) { Text(stringResource(R.string.restart)) }
+                    OutlinedButton(onClick = onExit) { Text(stringResource(R.string.quit)) }
                 }
             }
         }

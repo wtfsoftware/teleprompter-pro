@@ -6,6 +6,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teleprompterpro.R
 import com.teleprompterpro.core.common.SharedIntent
 import com.teleprompterpro.data.imports.ImportScripts
 import com.teleprompterpro.domain.model.Folder
@@ -106,7 +107,7 @@ class ScriptListViewModel @Inject constructor(
                 } catch (e: Exception) {
                     // Молчаливый провал импорта = «приложение съело файл»; показываем причину.
                     Log.w("ImportScripts", "import failed", e)
-                    Toast.makeText(app, "Импорт не удался: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(app, app.getString(R.string.import_failed, e.message), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -122,7 +123,7 @@ class ScriptListViewModel @Inject constructor(
 
     fun onCreateScript() {
         viewModelScope.launch {
-            val id = scripts.save(Script(title = "Новый сценарий", body = "", folderId = filter.value.folderId))
+            val id = scripts.save(Script(title = app.getString(R.string.new_script), body = "", folderId = filter.value.folderId))
             navChannel.send(NavEvent.OpenScript(id))
         }
     }
@@ -165,11 +166,11 @@ class ScriptListViewModel @Inject constructor(
         exportReq.value = null
         runCatching {
             app.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                ?: error("не удалось открыть файл")
+                ?: error(app.getString(R.string.err_open_file))
         }.onSuccess {
-            Toast.makeText(app, "Экспортирован: $name", Toast.LENGTH_SHORT).show()
+            Toast.makeText(app, app.getString(R.string.export_done, name), Toast.LENGTH_SHORT).show()
         }.onFailure { e ->
-            Toast.makeText(app, "Экспорт не удался: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(app, app.getString(R.string.export_failed, e.message), Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RU совпадает с исходными строками UI: e2e-драйвер сверяет текст именно с ними. -->
+<resources>
+    <string name="back">Назад</string>
+    <string name="cancel">Отмена</string>
+    <string name="delete">Удалить</string>
+    <string name="save">Сохранить</string>
+    <string name="close">Закрыть</string>
+    <string name="create">Создать</string>
+
+    <string name="queue_count">Очередь (%1$d)</string>
+    <string name="settings">Настройки</string>
+    <string name="new_script">Новый сценарий</string>
+    <string name="search_hint">Поиск по всем сценариям</string>
+    <string name="no_scripts">Нет сценариев</string>
+    <string name="read">Читать</string>
+    <string name="more">Ещё</string>
+    <string name="read_in_glass">Читать в стекле</string>
+    <string name="remove_from_queue">Убрать из очереди</string>
+    <string name="add_to_queue">В очередь</string>
+    <string name="export_txt">Экспорт .txt</string>
+    <string name="move_to_folder">В папку: %1$s</string>
+    <string name="no_folder">Без папки</string>
+    <string name="delete_script_confirm">Удалить сценарий?</string>
+    <string name="delete_folder_confirm">Удалить папку?</string>
+    <string name="delete_folder_note">Сценарии из неё останутся без папки.</string>
+    <string name="new_folder">Новая папка</string>
+    <string name="folder_all">Все</string>
+    <string name="delete_folder">Удалить папку</string>
+    <string name="add_folder">+ папка</string>
+
+    <string name="editor_title">Редактор</string>
+    <string name="import_action">Импорт</string>
+    <string name="title_hint">Заголовок</string>
+    <string name="body_hint">Текст. Теги: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
+    <string name="err_open_file">не удалось открыть файл</string>
+    <string name="err_read">ошибка чтения</string>
+    <string name="import_failed">Импорт не удался: %1$s</string>
+    <string name="export_done">Экспортирован: %1$s</string>
+    <string name="export_failed">Экспорт не удался: %1$s</string>
+
+    <string name="need_mic_permission">Нет разрешения на микрофон</string>
+    <string name="empty_script">Пустой сценарий</string>
+    <string name="loading">Загрузка…</string>
+    <string name="exit">Выход</string>
+    <string name="restart">Сначала</string>
+    <string name="quit">Выйти</string>
+    <string name="web_remote">Веб-пульт</string>
+    <string name="web_remote_note">Тот же адрес для панели и запросов, токен в ссылке.</string>
+    <string name="web_remote_down">Не поднялся: нет локальной сети (Wi-Fi).</string>
+    <string name="script_finished">Сценарий завершён</string>
+    <string name="voice_unavailable">Голос недоступен: %1$s</string>
+    <string name="qr_unavailable">QR недоступен</string>
+    <string name="qr_desc">QR адреса веб-пульта</string>
+
+    <string name="profiles_title">Профили чтения</string>
+    <string name="add_profile">Добавить профиль</string>
+    <string name="remove_profile">Удалить профиль</string>
+    <string name="profile_name">Имя профиля</string>
+    <string name="speed_fmt">Скорость: %1$d слов/мин</string>
+    <string name="font_fmt">Шрифт: %1$d sp</string>
+    <string name="line_spacing_fmt">Межстрочный: %1$.2f</string>
+    <string name="cue_line_fmt">Линия фокуса: %1$d%% высоты</string>
+    <string name="breath_fmt">Выдох: %1$d мс</string>
+    <string name="mirror_title">Зеркалирование</string>
+    <string name="invert_color">Инверсия цвета</string>
+    <string name="save_profiles">Сохранить профили</string>
+    <string name="glossary_hint">Словарь терминов (по одному в строке)</string>
+    <string name="save_glossary">Сохранить словарь</string>
+    <string name="remote_bt_title">Пульт (клавиша BT-HID)</string>
+    <string name="reset_keys">Сбросить клавиши</string>
+    <string name="backup_title">Резервная копия</string>
+    <string name="backup_note">zip со сценариями и настройками. Импорт добавляет сценарии и заменяет настройки.</string>
+    <string name="export_library">Экспорт библиотеки</string>
+    <string name="import_backup">Импорт из копии</string>
+    <string name="press_remote_key">Нажмите клавишу пульта</string>
+    <string name="profile_new">Профиль %1$d</string>
+    <string name="profiles_unique">Имена профилей должны быть уникальны</string>
+    <string name="profiles_saved">Профили сохранены</string>
+    <string name="glossary_saved">Словарь сохранён</string>
+    <string name="backup_saved">Резервная копия сохранена</string>
+    <string name="backup_imported">Импортировано: %1$d сценариев</string>
+    <string name="key_taken">Клавиша уже занята: %1$s</string>
+    <string name="profile_default">Основной</string>
+    <string name="err_profile_required">должен остаться хотя бы один профиль</string>
+    <string name="key_play_pause">Пуск/пауза</string>
+    <string name="key_speed_up">Ускорить</string>
+    <string name="key_speed_down">Замедлить</string>
+    <string name="key_restart">Сначала</string>
+    <string name="key_prev_segment">Предыдущий сегмент</string>
+    <string name="key_next_segment">Следующий сегмент</string>
+
+    <string name="prompter_title">Суфлёр</string>
+    <string name="notif_playing">Воспроизведение</string>
+    <string name="notif_paused">Пауза</string>
+    <string name="notif_play">Играть</string>
+    <string name="notif_stop">Стоп</string>
+    <string name="tile_qs_label">Суфлёр в стекле</string>
+
+    <string name="asr_no_permission">RECORD_AUDIO не выдан</string>
+    <string name="asr_no_mic">микрофон недоступен</string>
+</resources>

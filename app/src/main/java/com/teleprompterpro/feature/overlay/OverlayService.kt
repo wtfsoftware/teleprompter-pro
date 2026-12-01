@@ -68,7 +68,7 @@ class OverlayService : LifecycleService() {
     private var scroll: PrompterScroll? = null
     private var starts = IntArray(0)
     private var scriptId = 0L
-    private var title = "Суфлёр"
+    private var title = ""
     private var wpm = 130
     private var breathMs = 400
     private var playing = false
@@ -290,7 +290,7 @@ class OverlayService : LifecycleService() {
     private fun postNotification(playing: Boolean) {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Суфлёр", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_ID, getString(R.string.prompter_title), NotificationManager.IMPORTANCE_LOW),
         )
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val toggle = PendingIntent.getService(
@@ -302,12 +302,12 @@ class OverlayService : LifecycleService() {
         val open = PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), flags)
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(title)
-            .setContentText(if (playing) "Воспроизведение" else "Пауза")
+            .setContentTitle(title.ifBlank { getString(R.string.prompter_title) })
+            .setContentText(if (playing) getString(R.string.notif_playing) else getString(R.string.notif_paused))
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(0, if (playing) "Пауза" else "Играть", toggle)
-            .addAction(0, "Стоп", stop)
+            .addAction(0, if (playing) getString(R.string.notif_paused) else getString(R.string.notif_play), toggle)
+            .addAction(0, getString(R.string.notif_stop), stop)
             .build()
         // Тип FGS сообщаем только с API 34: раньше specialUse система не знает.
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

@@ -25,12 +25,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.teleprompterpro.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,12 +47,13 @@ fun EditorScreen(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::importFromUri) }
 
+    val importFailedFmt = stringResource(R.string.import_failed)
     LaunchedEffect(Unit) {
         viewModel.navEvents.collect { event ->
             when (event) {
                 is EditorViewModel.Event.Saved -> onBack()
                 is EditorViewModel.Event.ImportFailed ->
-                    snackbarHostState.showSnackbar("Импорт не удался: ${event.reason}")
+                    snackbarHostState.showSnackbar(importFailedFmt.format(event.reason))
             }
         }
     }
@@ -59,10 +62,10 @@ fun EditorScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(if (state.id == 0L) "Новый сценарий" else "Редактор") },
+                title = { Text(if (state.id == 0L) stringResource(R.string.new_script) else stringResource(R.string.editor_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -77,9 +80,9 @@ fun EditorScreen(
                                 ),
                             )
                         },
-                    ) { Text("Импорт") }
+                    ) { Text(stringResource(R.string.import_action)) }
                     IconButton(onClick = viewModel::save, enabled = state.canSave) {
-                        Icon(Icons.Default.Done, contentDescription = "Сохранить")
+                        Icon(Icons.Default.Done, contentDescription = stringResource(R.string.save))
                     }
                 },
             )
@@ -92,7 +95,7 @@ fun EditorScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp),
-                placeholder = { Text("Заголовок") },
+                placeholder = { Text(stringResource(R.string.title_hint)) },
                 singleLine = true,
             )
             OutlinedTextField(
@@ -102,7 +105,7 @@ fun EditorScreen(
                     .fillMaxSize()
                     .padding(horizontal = 12.dp),
                 placeholder = {
-                    Text("Текст. Теги: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]")
+                    Text(stringResource(R.string.body_hint))
                 },
                 textStyle = TextStyle(
                     fontFamily = FontFamily.Monospace,

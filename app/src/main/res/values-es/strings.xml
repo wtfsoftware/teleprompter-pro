@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Atrás</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
+    <string name="save">Guardar</string>
+    <string name="close">Cerrar</string>
+    <string name="create">Crear</string>
+
+    <string name="queue_count">Cola (%1$d)</string>
+    <string name="settings">Ajustes</string>
+    <string name="new_script">Nuevo guion</string>
+    <string name="search_hint">Buscar en todos los guiones</string>
+    <string name="no_scripts">Sin guiones</string>
+    <string name="read">Leer</string>
+    <string name="more">Más</string>
+    <string name="read_in_glass">Leer a través del cristal</string>
+    <string name="remove_from_queue">Quitar de la cola</string>
+    <string name="add_to_queue">A la cola</string>
+    <string name="export_txt">Exportar .txt</string>
+    <string name="move_to_folder">A la carpeta: %1$s</string>
+    <string name="no_folder">Sin carpeta</string>
+    <string name="delete_script_confirm">¿Eliminar guion?</string>
+    <string name="delete_folder_confirm">¿Eliminar carpeta?</string>
+    <string name="delete_folder_note">Sus guiones quedarán sin carpeta.</string>
+    <string name="new_folder">Nueva carpeta</string>
+    <string name="folder_all">Todos</string>
+    <string name="delete_folder">Eliminar carpeta</string>
+    <string name="add_folder">+ carpeta</string>
+
+    <string name="editor_title">Editor</string>
+    <string name="import_action">Importar</string>
+    <string name="title_hint">Título</string>
+    <string name="body_hint">Texto. Etiquetas: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
+    <string name="err_open_file">no se pudo abrir el archivo</string>
+    <string name="err_read">error de lectura</string>
+    <string name="import_failed">Importación fallida: %1$s</string>
+    <string name="export_done">Exportado: %1$s</string>
+    <string name="export_failed">Exportación fallida: %1$s</string>
+
+    <string name="need_mic_permission">Sin permiso de micrófono</string>
+    <string name="empty_script">Guion vacío</string>
+    <string name="loading">Cargando…</string>
+    <string name="exit">Salir</string>
+    <string name="restart">Reiniciar</string>
+    <string name="quit">Salir</string>
+    <string name="web_remote">Control web</string>
+    <string name="web_remote_note">La misma dirección para el panel y las solicitudes, token en el enlace.</string>
+    <string name="web_remote_down">No iniciado: sin red local (Wi-Fi).</string>
+    <string name="script_finished">Guion terminado</string>
+    <string name="voice_unavailable">Voz no disponible: %1$s</string>
+    <string name="qr_unavailable">QR no disponible</string>
+    <string name="qr_desc">QR de la dirección del control web</string>
+
+    <string name="profiles_title">Perfiles de lectura</string>
+    <string name="add_profile">Añadir perfil</string>
+    <string name="remove_profile">Eliminar perfil</string>
+    <string name="profile_name">Nombre del perfil</string>
+    <string name="speed_fmt">Velocidad: %1$d ppm</string>
+    <string name="font_fmt">Fuente: %1$d sp</string>
+    <string name="line_spacing_fmt">Interlineado: %1$.2f</string>
+    <string name="cue_line_fmt">Línea de foco: %1$d%% de la altura</string>
+    <string name="breath_fmt">Pausa de respiración: %1$d ms</string>
+    <string name="mirror_title">Espejo</string>
+    <string name="invert_color">Inversión de color</string>
+    <string name="save_profiles">Guardar perfiles</string>
+    <string name="glossary_hint">Glosario (uno por línea)</string>
+    <string name="save_glossary">Guardar glosario</string>
+    <string name="remote_bt_title">Mando (tecla BT-HID)</string>
+    <string name="reset_keys">Restablecer teclas</string>
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_note">Zip con guiones y ajustes. La importación añade guiones y reemplaza los ajustes.</string>
+    <string name="export_library">Exportar biblioteca</string>
+    <string name="import_backup">Importar copia</string>
+    <string name="press_remote_key">Pulsa una tecla del mando</string>
+    <string name="profile_new">Perfil %1$d</string>
+    <string name="profiles_unique">Los nombres de perfiles deben ser únicos</string>
+    <string name="profiles_saved">Perfiles guardados</string>
+    <string name="glossary_saved">Glosario guardado</string>
+    <string name="backup_saved">Copia guardada</string>
+    <string name="backup_imported">Importados: %1$d guiones</string>
+    <string name="key_taken">Tecla ya asignada: %1$s</string>
+    <string name="profile_default">Principal</string>
+    <string name="err_profile_required">debe quedar al menos un perfil</string>
+    <string name="key_play_pause">Play/pausa</string>
+    <string name="key_speed_up">Acelerar</string>
+    <string name="key_speed_down">Ralentizar</string>
+    <string name="key_restart">Reiniciar</string>
+    <string name="key_prev_segment">Segmento anterior</string>
+    <string name="key_next_segment">Segmento siguiente</string>
+
+    <string name="prompter_title">Teleprompter</string>
+    <string name="notif_playing">Reproducción</string>
+    <string name="notif_paused">Pausa</string>
+    <string name="notif_play">Reproducir</string>
+    <string name="notif_stop">Parar</string>
+    <string name="tile_qs_label">Teleprompter en el cristal</string>
+
+    <string name="asr_no_permission">RECORD_AUDIO no concedido</string>
+    <string name="asr_no_mic">micrófono no disponible</string>
+</resources>
