@@ -1,5 +1,6 @@
 package com.teleprompterpro.domain.text
 
+import java.util.regex.Pattern
 import kotlin.math.roundToInt
 
 /**
@@ -18,6 +19,8 @@ data class Segment(
  * Теги действуют на ближайшее следующее предложение; несколько тегов накапливаются.
  * `[ПАУЗА]` без значения — [DefaultPauseMs]. Пустая строка — принудительная граница
  * сегмента. Висящие в конце текста теги отбрасываются (следующего предложения нет).
+ * Название тега и единица времени принимаются на шести языках интерфейса
+ * (каноны — в подсказке редактора `body_hint`), RU-синтаксис сохранён без изменений.
  */
 object ParseTags {
 
@@ -25,14 +28,26 @@ object ParseTags {
     const val FastFactor = 1.5f
     const val SlowFactor = 0.7f
 
-    private val FLAGS = RegexOption.IGNORE_CASE
-    private val AnyTag = Regex(
-        """\[\s*(?:ПАУЗА(?:\s*[\d.,]+\s*(?:секунд|сек|с))?|УСКОРИТЬ|ЗАМЕДЛИТЬ)\s*]""",
+    // Названия тегов по шести языкам интерфейса (AGENTS.md §2). CJK — escape'ами,
+    // 暂停 pause, 加速 speed up, 减速 slow down (AGENTS: look-alike-safe запись).
+    private const val PauseWords = "ПАУЗА|PAUSE|PAUSA|\u6682\u505c"
+    private const val FastWords = "УСКОРИТЬ|SPEED\\s+UP|ACELERAR|ACC\u00C9L\u00C9RER|BESCHLEUNIGEN|\u52a0\u901f"
+    private const val SlowWords = "ЗАМЕДЛИТЬ|SLOW\\s+DOWN|DESACELERAR|RALENTIR|VERLANGSAMEN|\u51cf\u901f"
+
+    // Единицы времени в теге [ПАУЗА]; с —秒 — тоже escape, 秒 seconds.
+    private const val UnitWords =
+        "секунд|сек|с|seconds|second|sekunden|sekunde|segundos|segundo|secs|sec|s|\u79d2"
+
+    // Pattern напрямую: UNICODE_CASE (акценты, кириллица в нижнем регистре) нет в RegexOption.
+    private const val FLAGS = Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
+
+    private val AnyTag: Pattern = Pattern.compile(
+        """\[\s*(?:(?:$PauseWords)(?:\s*[\d.,]+\s*(?:$UnitWords))?|$FastWords|$SlowWords)\s*]""",
         FLAGS,
     )
-    private val PauseNumber = Regex("""([\d.,]+)\s*(?:секунд|сек|с)""", FLAGS)
-    private val FastTag = Regex("""\[\s*УСКОРИТЬ\s*]""", FLAGS)
-    private val SlowTag = Regex("""\[\s*ЗАМЕДЛИТЬ\s*]""", FLAGS)
+    private val PauseNumber: Pattern = Pattern.compile("""([\d.,]+)\s*(?:$UnitWords)""", FLAGS)
+    private val FastTag: Pattern = Pattern.compile("""\[\s*(?:$FastWords)\s*]""", FLAGS)
+    private val SlowTag: Pattern = Pattern.compile("""\[\s*(?:$SlowWords)\s*]""", FLAGS)
     private val SentenceEnd = Regex("""[.!?…]+["»)]*""")
 
     fun parse(body: String): List<Segment> {
@@ -52,15 +67,16 @@ object ParseTags {
         for (paragraph in normalized.split(Regex("\n{2,}"))) {
             var rest = paragraph
             while (true) {
-                val match = AnyTag.find(rest) ?: break
-                flush(rest.substring(0, match.range.first))
-                val tag = match.value
+                val match = AnyTag.matcher(rest)
+                if (!match.find()) break
+                flush(rest.substring(0, match.start()))
+                val tag = match.group()
                 when {
-                    FastTag.matches(tag) -> pendingFactor = FastFactor
-                    SlowTag.matches(tag) -> pendingFactor = SlowFactor
+                    FastTag.matcher(tag).matches() -> pendingFactor = FastFactor
+                    SlowTag.matcher(tag).matches() -> pendingFactor = SlowFactor
                     else -> pendingPauseMs = pauseValue(tag)
                 }
-                rest = rest.substring(match.range.last + 1)
+                rest = rest.substring(match.end())
             }
             flush(rest)
         }
@@ -86,8 +102,9 @@ object ParseTags {
     }
 
     private fun pauseValue(tag: String): Int {
-        val number = PauseNumber.find(tag)?.groupValues?.get(1) ?: return DefaultPauseMs
-        val seconds = number.replace(',', '.').toDoubleOrNull() ?: return DefaultPauseMs
+        val match = PauseNumber.matcher(tag)
+        if (!match.find()) return DefaultPauseMs
+        val seconds = match.group(1)!!.replace(',', '.').toDoubleOrNull() ?: return DefaultPauseMs
         return (seconds * 1000).roundToInt()
     }
 }

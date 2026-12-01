@@ -31,7 +31,7 @@
     <string name="editor_title">Editor</string>
     <string name="import_action">Importar</string>
     <string name="title_hint">Título</string>
-    <string name="body_hint">Texto. Etiquetas: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
+    <string name="body_hint">Texto. Etiquetas: [PAUSA 3 s], [ACELERAR], [DESACELERAR]</string>
     <string name="err_open_file">no se pudo abrir el archivo</string>
     <string name="err_read">error de lectura</string>
     <string name="import_failed">Importación fallida: %1$s</string>

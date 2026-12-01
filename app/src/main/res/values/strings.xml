@@ -32,7 +32,7 @@
     <string name="editor_title">Editor</string>
     <string name="import_action">Import</string>
     <string name="title_hint">Title</string>
-    <string name="body_hint">Text. Tags: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
+    <string name="body_hint">Text. Tags: [PAUSE 3s], [SPEED UP], [SLOW DOWN]</string>
     <string name="err_open_file">could not open file</string>
     <string name="err_read">read error</string>
     <string name="import_failed">Import failed: %1$s</string>

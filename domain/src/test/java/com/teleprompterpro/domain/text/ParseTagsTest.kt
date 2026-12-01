@@ -86,4 +86,27 @@ class ParseTagsTest {
         // «1.2.3» проходит числовую часть тега, но не парсится в число -> дефолт, не 0.
         assertEquals(ParseTags.DefaultPauseMs, ParseTags.parse("[ПАУЗА 1.2.3с] Текст.")[0].pauseBeforeMs)
     }
+
+    @Test
+    fun `pause tag accepted in every ui language`() {
+        assertEquals(3000, ParseTags.parse("[PAUSE 3s] Text.")[0].pauseBeforeMs)
+        assertEquals(2500, ParseTags.parse("[Pause 2.5 seconds] Text.")[0].pauseBeforeMs)
+        assertEquals(3000, ParseTags.parse("[PAUSA 3 s] Texto.")[0].pauseBeforeMs)
+        assertEquals(3000, ParseTags.parse("[PAUSE 3 Sekunden] Text.")[0].pauseBeforeMs)
+        assertEquals(1500, ParseTags.parse("[暂停1,5秒] 文本。")[0].pauseBeforeMs)
+    }
+
+    @Test
+    fun `speed tags accepted in every ui language`() {
+        assertEquals(ParseTags.FastFactor, ParseTags.parse("[SPEED UP] Go.")[0].speedFactor)
+        assertEquals(ParseTags.SlowFactor, ParseTags.parse("[slow down] Go.")[0].speedFactor)
+        assertEquals(ParseTags.FastFactor, ParseTags.parse("[ACELERAR] Texto.")[0].speedFactor)
+        assertEquals(ParseTags.SlowFactor, ParseTags.parse("[DESACELERAR] Texto.")[0].speedFactor)
+        assertEquals(ParseTags.FastFactor, ParseTags.parse("[ACCÉLÉRER] Texte.")[0].speedFactor)
+        assertEquals(ParseTags.SlowFactor, ParseTags.parse("[RALENTIR] Texte.")[0].speedFactor)
+        assertEquals(ParseTags.FastFactor, ParseTags.parse("[BESCHLEUNIGEN] Text.")[0].speedFactor)
+        assertEquals(ParseTags.SlowFactor, ParseTags.parse("[VERLANGSAMEN] Text.")[0].speedFactor)
+        assertEquals(ParseTags.FastFactor, ParseTags.parse("[加速] 前进。")[0].speedFactor)
+        assertEquals(ParseTags.SlowFactor, ParseTags.parse("[减速] 前进。")[0].speedFactor)
+    }
 }
