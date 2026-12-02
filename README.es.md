@@ -41,12 +41,12 @@ Para un APK firmado:
 
 1. Copiar `keystore.properties.example` → `keystore.properties` (no se commitea).
 2. Generar la clave con el comando del comentario en el ejemplo.
-3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/teleprompter-pro-1.1.0.apk`.
+3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/teleprompter-pro-1.1.1.apk`.
 
 ## Instalación
 
 ```powershell
-adb install -r teleprompter-pro-1.1.0.apk
+adb install -r teleprompter-pro-1.1.1.apk
 ```
 
 La ABI nativa de ASR es `arm64-v8a` (todos los móviles modernos). En dispositivos

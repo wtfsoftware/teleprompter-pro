@@ -41,12 +41,12 @@ beam-splitter стекло (зеркало X/Y/XY, инверсия), плава
 
 1. Скопировать `keystore.properties.example` → `keystore.properties` (не коммитится).
 2. Сгенерировать ключ командой из комментария в примере.
-3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/teleprompter-pro-1.1.0.apk`.
+3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/teleprompter-pro-1.1.1.apk`.
 
 ## Установка
 
 ```powershell
-adb install -r teleprompter-pro-1.1.0.apk
+adb install -r teleprompter-pro-1.1.1.apk
 ```
 
 ABI нативной части ASR — `arm64-v8a` (все современные телефоны). На устройствах

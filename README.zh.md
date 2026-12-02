@@ -40,12 +40,12 @@
 
 1. 复制 `keystore.properties.example` → `keystore.properties`（不要提交）。
 2. 用示例注释中的命令生成密钥。
-3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/teleprompter-pro-1.1.0.apk`。
+3. `.\gradlew.bat assembleRelease` → `app/build/outputs/apk/release/teleprompter-pro-1.1.1.apk`。
 
 ## 安装
 
 ```powershell
-adb install -r teleprompter-pro-1.1.0.apk
+adb install -r teleprompter-pro-1.1.1.apk
 ```
 
 ASR 原生部分的 ABI 为 `arm64-v8a`（所有现代手机）。在无 arm64 的设备上
