@@ -7,7 +7,9 @@ import android.view.KeyEvent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -263,20 +267,35 @@ fun SettingsScreen(
     }
 
     // Диалог слушает следующую нажатую клавишу пульта; ESC/Отмена — без изменений.
+    // Слушатель обязан жить внутри контента dialog-окна на focusable-узле:
+    // модификатор на AlertDialog в дерево диалога не попадает и клавиши не видит
+    // (проверено на устройстве 02.12: PAGE_UP не доходил, ESC/back — только window policy).
     rebinding?.let { action ->
+        val capture = remember { FocusRequester() }
         AlertDialog(
             onDismissRequest = { rebinding = null },
-            modifier = Modifier.onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_ESCAPE) {
-                    viewModel.rebindKey(action, event.nativeKeyEvent.keyCode)
-                }
-                rebinding = null
-                true
-            },
             title = { Text(stringResource(keyActionLabelRes(action))) },
-            text = { Text(stringResource(R.string.press_remote_key)) },
+            text = {
+                Box(
+                    Modifier
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown &&
+                                event.nativeKeyEvent.keyCode != KeyEvent.KEYCODE_ESCAPE
+                            ) {
+                                viewModel.rebindKey(action, event.nativeKeyEvent.keyCode)
+                            }
+                            rebinding = null
+                            true
+                        }
+                        .focusRequester(capture)
+                        .focusable(),
+                ) {
+                    Text(stringResource(R.string.press_remote_key))
+                }
+            },
             confirmButton = { TextButton(onClick = { rebinding = null }) { Text(stringResource(R.string.cancel)) } },
         )
+        LaunchedEffect(action) { capture.requestFocus() }
     }
 
     if (aboutOpen) {
