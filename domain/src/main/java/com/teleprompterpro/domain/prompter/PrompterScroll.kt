@@ -105,7 +105,13 @@ private const val ChaseFactor = 2.5f
 
 private val WordSplit = Regex("\\s+")
 
+// CJK-текст печатается без пробелов: среднее китайское слово ~2 символа,
+// chars/2 — стандартный word-equivalent подсчёт (иначе zh-сегмент = «1 слово»).
+private val CjkChar = Regex("[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]")
+
 fun wordCount(text: String): Int {
-    val trimmed = text.trim()
-    return if (trimmed.isEmpty()) 0 else trimmed.split(WordSplit).size
+    val cjk = CjkChar.findAll(text).count()
+    val rest = CjkChar.replace(text, " ").trim()
+    val latin = if (rest.isEmpty()) 0 else rest.split(WordSplit).size
+    return (cjk + 1) / 2 + latin
 }

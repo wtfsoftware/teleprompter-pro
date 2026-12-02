@@ -129,6 +129,9 @@ class PrompterScrollTest {
     fun `wordCount counts words not spaces`() {
         assertEquals(0, wordCount("   \n "))
         assertEquals(3, wordCount(" раз  два \t три\n"))
+        // CJK без пробелов: 6 иероглифов = 3 слова (chars/2); до фикса zh-сегмент = «1 слово»
+        assertEquals(3, wordCount("今天天气很好"))
+        assertEquals(3, wordCount("今天 hello 天气"))
     }
 
     @Test
