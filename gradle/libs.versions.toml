@@ -49,6 +49,9 @@ ktor-server-core = { group = "io.ktor", name = "ktor-server-core", version.ref =
 ktor-server-cio = { group = "io.ktor", name = "ktor-server-cio", version.ref = "ktor" }
 # QR токена пульта — только матрица, без android-обёрток.
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+# Свой SQLite (форк requery, Maven Central, Apache-2.0): вендорские сборки Android 11
+# не имеют FTS5 (проверено на Lenovo T11) — единый движок со FTS5 на всех устройствах.
+osmerion-sqlite-android = { group = "com.osmerion.sqlite.android", name = "sqlite-android", version = "0.4.0" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 

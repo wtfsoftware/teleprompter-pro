@@ -8,11 +8,13 @@ import androidx.room.Room
 import com.teleprompterpro.data.db.AppDatabase
 import com.teleprompterpro.data.db.FolderDao
 import com.teleprompterpro.data.db.Fts5Migration
+import com.teleprompterpro.data.db.Fts5OnCreate
 import com.teleprompterpro.data.db.ScriptDao
 import com.teleprompterpro.data.repository.FolderRepositoryImpl
 import com.teleprompterpro.data.repository.ScriptRepositoryImpl
 import com.teleprompterpro.domain.repository.FolderRepository
 import com.teleprompterpro.domain.repository.ScriptRepository
+import com.osmerion.android.database.sqlite.OsmerionSQLiteOpenHelperFactory
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -30,7 +32,11 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "teleprompter.db")
+            // Системный SQLite вендоров (проверено: Lenovo Android 11) без FTS5 — открываем
+            // БД бандлом SQLite 3.50 (osmerion/sqlite-android), FTS5 есть на всех устройствах.
+            .openHelperFactory(OsmerionSQLiteOpenHelperFactory())
             .addMigrations(Fts5Migration)
+            .addCallback(Fts5OnCreate)
             .build()
 
     @Provides
