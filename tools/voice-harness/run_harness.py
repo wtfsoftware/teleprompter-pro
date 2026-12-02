@@ -13,12 +13,14 @@
 #   2. python tools/voice-harness/run_harness.py --lang ru
 # Writes domain/src/test/resources/voice/<lang>_events.tsv (tab: ms, isFinal, voiced, text).
 #
-# shortcut: fixture speech is neural TTS (edge-tts), not a human reader; upgrade to real
-# recordings when the user provides them (pipeline proof is identical, acoustics cleaner).
+# shortcut: fixture speech is neural TTS (edge-tts) with an emulated live reader — per-
+# sentence tempo drift (make_fixtures.py) and uneven pauses here; upgrade to real
+# recordings when the user provides them (pipeline proof is identical).
 
 import argparse
 import math
 import os
+import random
 import re
 import sys
 import zipfile
@@ -32,10 +34,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 SR = 16_000
 FRAME = 1_600  # 100 ms, as SherpaAsr.FrameSamples
 VOICE_RMS = 0.01
-GAP_S = 1.3  # natural sentence pause; voiced gaps (plus edge-tts soft edges) must stay under SilencePauseMs (3 s)
-# es (kroko-es) fired no endpoint at 1.3 s — below rule2's 1.4 s trailing silence, the whole
-# paragraph merged into one hypothesis; 1.7 s lets endpoints fire per sentence, still < 3 s.
-GAP_BY_LANG = {"es": 1.7, "fr": 1.7, "de": 1.7, "zh": 1.7}
+# Base sentence pause. 1.3 s passed only with edge-tts's fixed soft tails padding the
+# 1.4 s endpoint rule; with live-reader tempo drift that padding varies and boundaries
+# merge, so the base sits above the rule (1.7 s was already enough for all 6 models).
+GAP_S = 1.7
+GAP_JITTER = 0.5
 TAIL_S = 4.0  # > SilencePauseMs (3 s) so the trailing auto-pause condition is in the data
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -131,7 +134,7 @@ def trim_edges(data: np.ndarray, pad_s: float = 0.05) -> np.ndarray:
 
 
 def assemble_stream(lang: str):
-    gap = GAP_BY_LANG.get(lang, GAP_S)
+    rng = random.Random(f"live-reader-{lang}")
     d = os.path.join(FIXTURES_ROOT, lang)
     parts = []
     for f in sorted(os.listdir(d)):
@@ -143,7 +146,9 @@ def assemble_stream(lang: str):
             x = np.linspace(0, len(data) - 1, int(round(len(data) * SR / rate)))
             data = np.interp(x, np.arange(len(data)), data).astype(np.float32)
         parts.append(trim_edges(data))
-        parts.append(np.zeros(int(gap * SR), np.float32))
+        # Uneven pauses of a live reader: base gap + 0..GAP_JITTER, jitter only upward so the
+        # endpoint rule (1.4 s trailing silence) keeps firing per sentence; max 2.2 s < 3 s.
+        parts.append(np.zeros(int((GAP_S + rng.uniform(0.0, GAP_JITTER)) * SR), np.float32))
     parts.append(np.zeros(int(TAIL_S * SR), np.float32))
     return np.concatenate(parts)
 

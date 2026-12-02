@@ -9,12 +9,14 @@
 # wavs from the model author decode perfectly) — old SAPI output is not a fair proxy for a
 # human reader. edge-tts neural speech is the closest fixture to real speech we can
 # generate offline of a device.
-# shortcut: synthesized speech, not a human reader — replace with real recordings when the
-# user provides them; the pipeline proof is identical.
+# shortcut: synthesized speech with an emulated live reader (per-sentence tempo drift here,
+# uneven pauses at assembly in run_harness.py) — replace with real recordings
+# when the user provides them; the pipeline proof is identical.
 
 import argparse
 import asyncio
 import os
+import random
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -35,14 +37,16 @@ async def speak_all(lang: str, segments):
     import asyncio
     import edge_tts
 
+    rng = random.Random(f"live-reader-{lang}")  # seeded: regeneration reproduces the take
     out_dir = rf"C:\TEMP\opencode\voice\fixtures\{lang}"
     os.makedirs(out_dir, exist_ok=True)
     for i, seg in enumerate(segments, 1):
         path = os.path.join(out_dir, f"{i:03d}.mp3")
+        rate = rng.randint(-12, 8)  # live-reader tempo drift sentence to sentence
         # edge-tts intermittently closes before audio (rate limiting); retry with backoff.
         for attempt in range(5):
             try:
-                await edge_tts.Communicate(seg, VOICES[lang]).save(path)
+                await edge_tts.Communicate(seg, VOICES[lang], rate=f"{rate:+d}%").save(path)
                 break
             except Exception:
                 if attempt == 4:
