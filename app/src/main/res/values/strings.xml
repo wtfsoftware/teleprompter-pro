@@ -104,6 +104,8 @@
     <string name="notif_paused">Paused</string>
     <string name="notif_play">Play</string>
     <string name="notif_stop">Stop</string>
+    <string name="notif_voice_start">Voice on</string>
+    <string name="notif_voice_stop">Voice off</string>
     <string name="tile_qs_label">Prompter in glass</string>
 
     <string name="asr_no_permission">RECORD_AUDIO not granted</string>

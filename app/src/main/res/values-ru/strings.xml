@@ -104,6 +104,8 @@
     <string name="notif_paused">Пауза</string>
     <string name="notif_play">Играть</string>
     <string name="notif_stop">Стоп</string>
+    <string name="notif_voice_start">Голос: вкл</string>
+    <string name="notif_voice_stop">Голос: выкл</string>
     <string name="tile_qs_label">Суфлёр в стекле</string>
 
     <string name="asr_no_permission">RECORD_AUDIO не выдан</string>

@@ -1,10 +1,12 @@
 package com.teleprompterpro.feature.overlay
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.ColorMatrixColorFilter
@@ -12,6 +14,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.os.Build
+import android.os.SystemClock
 import android.text.Layout
 import android.text.Spannable
 import android.text.style.ForegroundColorSpan
@@ -22,6 +25,7 @@ import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -29,10 +33,14 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.teleprompterpro.MainActivity
 import com.teleprompterpro.R
+import com.teleprompterpro.data.asr.AsrEvent
+import com.teleprompterpro.data.asr.SherpaAsr
+import com.teleprompterpro.data.asr.resolveAsrLang
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.domain.model.MirrorMode
 import com.teleprompterpro.domain.model.ReadingProfile
 import com.teleprompterpro.domain.prompter.PrompterScroll
+import com.teleprompterpro.domain.prompter.SegmentTracker
 import com.teleprompterpro.domain.prompter.joinSegmentsForOverlay
 import com.teleprompterpro.domain.prompter.segmentRange
 import com.teleprompterpro.domain.prompter.wordCount
@@ -40,6 +48,7 @@ import com.teleprompterpro.domain.repository.ScriptRepository
 import com.teleprompterpro.domain.text.ParseTags
 import com.teleprompterpro.domain.text.Segment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -49,7 +58,8 @@ import kotlin.math.ceil
  * Плавающее окно суфлёра поверх приложений (этап 3): прозрачное, click-through
  * (FLAG_NOT_TOUCHABLE), текст — единственный TextView, движение только
  * translationY (перекомпоновки нет), степпер — общий PrompterScroll.
- * Управление, пока нет пультов/веба: play/pause/stop из FGS-уведомления.
+ * Управление: play/pause/voice/stop из FGS-уведомления; голосовой режим —
+ * тот же SegmentTracker+ASR, что на экране суфлёра (обратный якорь — прыжок).
  */
 @AndroidEntryPoint
 class OverlayService : LifecycleService() {
@@ -59,6 +69,9 @@ class OverlayService : LifecycleService() {
 
     @Inject
     lateinit var settingsStore: SettingsStore
+
+    @Inject
+    lateinit var asr: SherpaAsr
 
     private val windowManager by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
 
@@ -76,6 +89,14 @@ class OverlayService : LifecycleService() {
     private var lastFrame = 0L
     private var countdownLeftMs = 0f
     private var shownCountdown = -1
+
+    private var glossary: List<String> = emptyList()
+    private var asrLang = "ru"
+    private var tracker: SegmentTracker? = null
+    private var asrJob: Job? = null
+    private var voiceOn = false
+    private var lastVoiceMs = 0L
+    private var pendingAnchor: Int? = null
 
     private val activeSpan = ForegroundColorSpan(Color.WHITE)
 
@@ -101,13 +122,28 @@ class OverlayService : LifecycleService() {
                 val tv = textView
                 val sc = scroll
                 if (tv != null && sc != null) {
-                    when (sc.advance(dt, wpm)) {
+                    if (voiceOn) {
+                        // Якорь из ASR: вперёд — догонка, назад — прыжок (setVoiceTarget сам решает).
+                        pendingAnchor?.let {
+                            pendingAnchor = null
+                            sc.setVoiceTarget(it)
+                            applyHighlight(sc.index)
+                            savePosition(sc.index)
+                        }
+                    }
+                    when (sc.advance(dt, if (voiceOn) tracker?.estimatedWpm ?: wpm else wpm)) {
                         PrompterScroll.Tick.SEGMENT -> {
                             applyHighlight(sc.index)
                             savePosition(sc.index)
                         }
                         PrompterScroll.Tick.FINISHED -> setPlaying(false)
                         else -> Unit
+                    }
+                    // Голосовой режим: тишина >=3 с после речи — авто-пауза (§4).
+                    if (voiceOn && lastVoiceMs != 0L &&
+                        SystemClock.elapsedRealtime() - lastVoiceMs >= SilencePauseMs
+                    ) {
+                        setPlaying(false)
                     }
                     tv.translationY = -sc.pos
                 }
@@ -127,6 +163,7 @@ class OverlayService : LifecycleService() {
                 lifecycleScope.launch { loadAndShow(id) }
             }
             ACTION_TOGGLE -> setPlaying(!playing)
+            ACTION_VOICE -> setVoice(!voiceOn)
             // else: повторная доставка без extras (перезапуск системы) — останавливаемся.
             else -> stopSelf()
         }
@@ -159,6 +196,10 @@ class OverlayService : LifecycleService() {
         title = script.title
         wpm = profile.wpm
         breathMs = profile.breathMs
+        glossary = settings.glossary
+        val locales = resources.configuration.locales
+        asrLang = resolveAsrLang(settings.asrLang, (0 until locales.size()).map { locales[it].language })
+        tracker = SegmentTracker(segments.map { it.text }, glossary)
         buildView(segments, profile, script.lastSegmentIndex)
         postNotification(playing = false)
     }
@@ -258,6 +299,8 @@ class OverlayService : LifecycleService() {
             breathMs = breathMs,
         ).also {
             it.seek(resumeIndex.coerceIn(0, n - 1))
+            tracker?.resetTo(it.index)
+            pendingAnchor = null
             applyHighlight(it.index)
             tv.translationY = -it.pos
         }
@@ -283,6 +326,36 @@ class OverlayService : LifecycleService() {
         }
     }
 
+    /** Голос из уведомления: тот же траектор, что на экране; сбой — честный Toast и выключение. */
+    private fun setVoice(value: Boolean) {
+        if (value == voiceOn) return
+        asrJob?.cancel()
+        asrJob = null
+        voiceOn = value
+        lastVoiceMs = 0L
+        pendingAnchor = null
+        if (!value) scroll?.clearVoiceTarget()
+        postNotification(playing = playing)
+        if (!value) return
+        asrJob = lifecycleScope.launch {
+            asr.start(asrLang, glossary).collect { event ->
+                when (event) {
+                    is AsrEvent.Failure -> {
+                        Toast.makeText(this@OverlayService, event.cause, Toast.LENGTH_SHORT).show()
+                        setVoice(false)
+                    }
+                    is AsrEvent.Hypothesis -> {
+                        val now = SystemClock.elapsedRealtime()
+                        if (event.voiced) lastVoiceMs = now
+                        if (event.text.isNotBlank()) {
+                            tracker?.offer(event.text, now)?.let { pendingAnchor = it }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun savePosition(index: Int) {
         lifecycleScope.launch { scripts.setLastSegment(scriptId, index) }
     }
@@ -300,6 +373,9 @@ class OverlayService : LifecycleService() {
             this, 2, Intent(this, OverlayService::class.java).setAction(ACTION_STOP), flags,
         )
         val open = PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java), flags)
+        val voice = PendingIntent.getService(
+            this, 4, Intent(this, OverlayService::class.java).setAction(ACTION_VOICE), flags,
+        )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title.ifBlank { getString(R.string.prompter_title) })
@@ -307,11 +383,24 @@ class OverlayService : LifecycleService() {
             .setOngoing(true)
             .setContentIntent(open)
             .addAction(0, if (playing) getString(R.string.notif_paused) else getString(R.string.notif_play), toggle)
+            .addAction(
+                0,
+                if (voiceOn) getString(R.string.notif_voice_stop) else getString(R.string.notif_voice_start),
+                voice,
+            )
             .addAction(0, getString(R.string.notif_stop), stop)
             .build()
         // Тип FGS сообщаем только с API 34: раньше specialUse система не знает.
+        // microphone — только когда голос реально включён и разрешение выдано
+        // (иначе startForeground на 34+ кидает SecurityException).
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            var t = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            if (voiceOn && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                t = t or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            }
+            t
         } else {
             0
         }
@@ -342,6 +431,7 @@ class OverlayService : LifecycleService() {
     companion object {
         const val ACTION_START = "com.teleprompterpro.action.OVERLAY_START"
         const val ACTION_TOGGLE = "com.teleprompterpro.action.OVERLAY_TOGGLE"
+        const val ACTION_VOICE = "com.teleprompterpro.action.OVERLAY_VOICE"
         const val ACTION_STOP = "com.teleprompterpro.action.OVERLAY_STOP"
         const val EXTRA_ID = "scriptId"
 
@@ -349,6 +439,7 @@ class OverlayService : LifecycleService() {
         private const val NOTIFICATION_ID = 42
         private const val TAIL_FRACTION = 0.6f
         private const val COUNTDOWN_MS = 3000f
+        private const val SilencePauseMs = 3_000L
 
         fun start(context: Context, scriptId: Long) {
             ContextCompat.startForegroundService(

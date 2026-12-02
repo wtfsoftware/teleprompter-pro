@@ -171,6 +171,28 @@ class PrompterScrollTest {
     }
 
     @Test
+    fun `voice target behind jumps back to the anchor segment`() {
+        val s = scroll()
+        s.seek(2) // pos=200
+        s.setVoiceTarget(1) // спикер перечитывает — обратный переход прыжком
+        assertEquals(1, s.index)
+        assertEquals(100f, s.pos, 1e-4f)
+        assertFalse(s.finished)
+        // после прыжка — обычная вперёд-ходьба, погонки назад нет
+        s.advance(1_000f, 120)
+        assertEquals(120f, s.pos, 1e-4f)
+    }
+
+    @Test
+    fun `voice target behind last anchor clamps and jumps to first`() {
+        val s = scroll()
+        s.seek(1)
+        s.setVoiceTarget(-5) // кламп к 0
+        assertEquals(0, s.index)
+        assertEquals(0f, s.pos, 1e-4f)
+    }
+
+    @Test
     fun `clearing the voice target stops the chase`() {
         val s = scroll()
         s.setVoiceTarget(2)

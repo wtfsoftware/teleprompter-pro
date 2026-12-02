@@ -103,6 +103,8 @@
     <string name="notif_paused">Pause</string>
     <string name="notif_play">Lecture</string>
     <string name="notif_stop">Stop</string>
+    <string name="notif_voice_start">Voix : activer</string>
+    <string name="notif_voice_stop">Voix : désactiver</string>
     <string name="tile_qs_label">Prompteur dans le verre</string>
 
     <string name="asr_no_permission">RECORD_AUDIO non accordée</string>

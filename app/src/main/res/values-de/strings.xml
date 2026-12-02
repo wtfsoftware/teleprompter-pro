@@ -103,6 +103,8 @@
     <string name="notif_paused">Pause</string>
     <string name="notif_play">Play</string>
     <string name="notif_stop">Stopp</string>
+    <string name="notif_voice_start">Spracherkennung an</string>
+    <string name="notif_voice_stop">Spracherkennung aus</string>
     <string name="tile_qs_label">Teleprompter im Glas</string>
 
     <string name="asr_no_permission">RECORD_AUDIO nicht erteilt</string>

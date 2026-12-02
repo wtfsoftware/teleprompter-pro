@@ -103,6 +103,8 @@
     <string name="notif_paused">已暂停</string>
     <string name="notif_play">播放</string>
     <string name="notif_stop">停止</string>
+    <string name="notif_voice_start">开启语音</string>
+    <string name="notif_voice_stop">关闭语音</string>
     <string name="tile_qs_label">玻璃提词器</string>
 
     <string name="asr_no_permission">未授予 RECORD_AUDIO 权限</string>

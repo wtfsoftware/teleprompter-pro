@@ -47,9 +47,16 @@ class PrompterScroll(
     /**
      * Голосовой режим: цель — сегмент якоря. Текст догоняет её ускоренно
      * без телепорта; дыхательные паузы пропускаются (ведущий говорит).
+     * Якорь позади (спикер перечитывает) — обратный переход прыжком:
+     * догонять назад на той же скорости нельзя, текст должен встать на слово.
      */
     fun setVoiceTarget(segmentIndex: Int) {
-        voiceTarget = segmentIndex.coerceIn(0, tops.lastIndex)
+        val target = segmentIndex.coerceIn(0, tops.lastIndex)
+        if (target < index) {
+            seek(target)
+            return
+        }
+        voiceTarget = target
     }
 
     /** Голосовой режим выключили — погонка прекращается немедленно. */

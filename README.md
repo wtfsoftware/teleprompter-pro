@@ -59,7 +59,8 @@ features work.
    tags: `[PAUSE 3s]`, `[SPEED UP]`, `[SLOW DOWN]`.
 2. Open the prompter: speed from the profile WPM, focus line, mirror and
    inversion in the profile panel, resume from the last position.
-3. "Read in glass" — a floating window above any app.
+3. "Read in glass" — a floating window above any app; play/pause, voice
+   tracking and stop live in its notification.
 4. MIC — offline voice tracking; download the language model you need
    (RU/EN/ES/FR/DE/ZH) in Settings, nothing is shipped in the APK;
    the term glossary is configured in settings.
