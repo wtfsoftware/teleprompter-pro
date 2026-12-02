@@ -17,6 +17,10 @@ jobs:
           java-version: 17
 
       - uses: android-actions/setup-android@v3
+        with:
+          # Google removed the legacy `tools` package; the action's default
+          # list still installs it and sdkmanager 16.0 fails the whole step.
+          packages: platform-tools platforms;android-37.2
 
       - name: Make wrapper executable
         run: chmod +x gradlew
