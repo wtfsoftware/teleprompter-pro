@@ -51,7 +51,13 @@ class SegmentTracker(
         var best = -1
         var bestScore = minScore
         for (j in (index + 1)..minOf(index + window, normalized.lastIndex)) {
-            var score = similarity(norm, normalized[j])
+            val target = normalized[j]
+            // Речевой поток живёт дольше эндпоинта: модель склеивает соседние фразы в одну
+            // гипотезу, префикс предыдущей размывает полнострочный Левенштейн. Сравниваем
+            // хвост гипотезы (длина сегмента + 50% на перелёт речи во фразу следующую).
+            val w = target.length + target.length / 2
+            val spoken = if (norm.length > w) norm.substring(norm.length - w) else norm
+            var score = similarity(spoken, target)
             if (glossaryTerms.isNotEmpty()) {
                 score += glossaryTerms.count { norm.contains(it) && normalized[j].contains(it) } * 0.08f
             }

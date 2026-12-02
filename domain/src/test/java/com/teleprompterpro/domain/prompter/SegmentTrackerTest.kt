@@ -78,6 +78,23 @@ class SegmentTrackerTest {
     }
 
     @Test
+    fun `hypothesis merged across sentences anchors each segment`() {
+        // Kroko (EN) не режет гипотезу на коротких паузах: фразы копятся в одной.
+        // Полнострочный Левенштейн размывает сходство ниже minScore и якорь
+        // пропускает сегменты — найдено харнесом 2026-12-02 (en_events.tsv).
+        val segs = listOf(
+            "вступление программы",
+            "голосовое отслеживание следует за речью автоматически",
+            "пауза в три секунды останавливает прокрутку",
+            "термины из словаря распознаются лучше",
+        )
+        val t = SegmentTracker(segs)
+        assertEquals(1, t.offer(segs[1], nowMs = 5_000))
+        assertEquals(2, t.offer("${segs[1]} ${segs[2]}", nowMs = 9_000))
+        assertEquals(3, t.offer("${segs[1]} ${segs[2]} ${segs[3]}", nowMs = 13_000))
+    }
+
+    @Test
     fun `resetTo reopens the window from the manual anchor`() {
         val t = tracker()
         assertEquals(2, t.offer(texts[2], nowMs = 1_000))
