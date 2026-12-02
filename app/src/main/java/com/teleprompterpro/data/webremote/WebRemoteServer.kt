@@ -3,12 +3,15 @@ package com.teleprompterpro.data.webremote
 import com.teleprompterpro.domain.control.RemoteCommand
 import com.teleprompterpro.domain.control.parseRemoteCmd
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.cio.CIO
 import io.ktor.server.cio.CIOApplicationEngine
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
@@ -44,21 +47,26 @@ class WebRemoteServer {
             routing {
                 get("/") {
                     val ui = panelUi(call.request.headers["Accept-Language"])
-                    if (!tokenOk(call.request.queryParameters["t"], token)) {
+                    val fromQuery = call.request.queryParameters["t"]
+                    if (!tokenOk(fromQuery ?: call.request.cookies["t"], token)) {
                         call.respondText(ui.tokenRequired, status = HttpStatusCode.Unauthorized)
                         return@get
+                    }
+                    if (fromQuery != null && call.request.cookies["t"] == null) {
+                        // Токен из URL переезжает в cookie — панель сама уберёт ?t= из истории браузера.
+                        call.response.header(HttpHeaders.SetCookie, "t=$token; Path=/; HttpOnly; SameSite=Lax")
                     }
                     call.respondText(panelHtml(ui), ContentType.Text.Html)
                 }
                 get("/api/state") {
-                    if (!tokenOk(call.request.queryParameters["t"], token)) {
+                    if (!tokenOk(tokenGiven(call), token)) {
                         call.respond(HttpStatusCode.Unauthorized)
                         return@get
                     }
                     call.respondText(sink.stateJson(), ContentType.Application.Json)
                 }
                 post("/api/cmd") {
-                    if (!tokenOk(call.request.queryParameters["t"], token)) {
+                    if (!tokenOk(tokenGiven(call), token)) {
                         call.respond(HttpStatusCode.Unauthorized)
                         return@post
                     }
@@ -91,6 +99,10 @@ class WebRemoteServer {
 
 internal fun tokenOk(given: String?, expected: String): Boolean =
     given != null && MessageDigest.isEqual(given.toByteArray(), expected.toByteArray())
+
+/** Cookie — основной носитель токена; query остаётся фолбэком (curl, клиенты без cookie). */
+private fun tokenGiven(call: ApplicationCall): String? =
+    call.request.cookies["t"] ?: call.request.queryParameters["t"]
 
 /** IPv4 активного не-loopback интерфейса (Wi-Fi/ethernet телефона). */
 internal fun lanIpv4(): String? = NetworkInterface.getNetworkInterfaces().asSequence()
@@ -152,11 +164,11 @@ button{background:#1c1c1e;color:#eee;border:1px solid #444;border-radius:10px;pa
 <div id=bar></div><div id=seg></div>
 <script>
 const L={pause:'@@pause@@',play:'@@play@@',prev:'@@prev@@',next:'@@next@@',restart:'@@restart@@',wpm:'@@wpm@@',error:'@@error@@'};
-const t=new URLSearchParams(location.search).get('t')||'';
-async function cmd(c,i){const r=await fetch('/api/cmd?t='+t+'&cmd='+c+(i!=null?'&i='+i:''),{method:'POST'});if(!r.ok)alert(L.error+r.status)}
+if(location.search)history.replaceState(null,'',location.pathname);
+async function cmd(c,i){const r=await fetch('/api/cmd?cmd='+c+(i!=null?'&i='+i:''),{method:'POST'});if(!r.ok)alert(L.error+r.status)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function poll(){try{
-const s=await (await fetch('/api/state?t='+t)).json();
+const s=await (await fetch('/api/state')).json();
 document.getElementById('bar').innerHTML=
 '<button onclick="cmd(\'toggle\')">'+(s.playing?L.pause:L.play)+'</button>'+
 '<button onclick="cmd(\'prev\')">'+L.prev+'</button><button onclick="cmd(\'next\')">'+L.next+'</button>'+

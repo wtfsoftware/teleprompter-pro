@@ -70,7 +70,39 @@ class WebRemoteServerTest {
         }
     }
 
-    private fun req(rawUrl: String, method: String, lang: String? = null): Pair<Int, String> {
+    @Test
+    fun `panel token moves from query to cookie`() = runBlocking {
+        val server = WebRemoteServer()
+        val origin = checkNotNull(server.start("SECRETTOKEN", sink, hostIp = "127.0.0.1"))
+            .substringBefore("?").substringBeforeLast("/")
+        try {
+            val (code, html, setCookie) = req("$origin/?t=SECRETTOKEN", "GET")
+            assertEquals(200, code)
+            assertTrue(setCookie.orEmpty().startsWith("t=SECRETTOKEN"))
+            assertTrue(setCookie.orEmpty().contains("HttpOnly"))
+            // Панель сама убирает ?t= из URL и больше не подставляет токен в fetch.
+            assertTrue(html.contains("history.replaceState"))
+            assertTrue(!html.contains("?t='+t"))
+            // Cookie аутентифицирует API без query; неправильный cookie — 401.
+            val (apiCode, apiBody, _) = req("$origin/api/state", "GET", cookie = "t=SECRETTOKEN")
+            assertEquals(200, apiCode)
+            assertTrue(apiBody.contains("\"wpm\":130"))
+            assertEquals(401, req("$origin/api/state", "GET", cookie = "t=WRONG").first)
+            assertEquals(200, req("$origin/api/cmd?cmd=toggle", "POST", cookie = "t=SECRETTOKEN").first)
+            // Повторный визит только по cookie — HTML без нового Set-Cookie.
+            val (_, _, again) = req("$origin/", "GET", cookie = "t=SECRETTOKEN")
+            assertEquals(null, again)
+        } finally {
+            server.stop()
+        }
+    }
+
+    private fun req(
+        rawUrl: String,
+        method: String,
+        lang: String? = null,
+        cookie: String? = null,
+    ): Triple<Int, String, String?> {
         val u = URL(rawUrl)
         val local = URL("http", "127.0.0.1", u.port, u.file)
         val connection = local.openConnection() as HttpURLConnection
@@ -78,6 +110,7 @@ class WebRemoteServerTest {
         connection.connectTimeout = 5_000
         connection.readTimeout = 5_000
         if (lang != null) connection.setRequestProperty("Accept-Language", lang)
+        if (cookie != null) connection.setRequestProperty("Cookie", cookie)
         if (method == "POST") {
             connection.doOutput = true
             connection.outputStream.use { it.flush() }
@@ -85,6 +118,6 @@ class WebRemoteServerTest {
         val code = connection.responseCode
         val body = (if (code < 400) connection.inputStream else connection.errorStream)
             ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-        return code to body
+        return Triple(code, body, connection.getHeaderField("Set-Cookie"))
     }
 }
