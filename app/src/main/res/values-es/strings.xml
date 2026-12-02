@@ -30,6 +30,8 @@
 
     <string name="editor_title">Editor</string>
     <string name="import_action">Importar</string>
+    <string name="paste_action">Pegar</string>
+    <string name="paste_empty">El portapapeles está vacío</string>
     <string name="title_hint">Título</string>
     <string name="body_hint">Texto. Etiquetas: [PAUSA 3 s], [ACELERAR], [DESACELERAR]</string>
     <string name="err_open_file">no se pudo abrir el archivo</string>

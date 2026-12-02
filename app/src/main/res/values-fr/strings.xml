@@ -30,6 +30,8 @@
 
     <string name="editor_title">Éditeur</string>
     <string name="import_action">Importer</string>
+    <string name="paste_action">Coller</string>
+    <string name="paste_empty">Le presse-papiers est vide</string>
     <string name="title_hint">Titre</string>
     <string name="body_hint">Texte. Balises : [PAUSE 3 s], [ACCÉLÉRER], [RALENTIR]</string>
     <string name="err_open_file">impossible d\'ouvrir le fichier</string>

@@ -30,6 +30,8 @@
 
     <string name="editor_title">编辑器</string>
     <string name="import_action">导入</string>
+    <string name="paste_action">粘贴</string>
+    <string name="paste_empty">剪贴板为空</string>
     <string name="title_hint">标题</string>
     <string name="body_hint">正文。标签：[暂停3秒]、[加速]、[减速]</string>
     <string name="err_open_file">无法打开文件</string>

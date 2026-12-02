@@ -31,6 +31,8 @@
 
     <string name="editor_title">Editor</string>
     <string name="import_action">Import</string>
+    <string name="paste_action">Paste</string>
+    <string name="paste_empty">Clipboard is empty</string>
     <string name="title_hint">Title</string>
     <string name="body_hint">Text. Tags: [PAUSE 3s], [SPEED UP], [SLOW DOWN]</string>
     <string name="err_open_file">could not open file</string>

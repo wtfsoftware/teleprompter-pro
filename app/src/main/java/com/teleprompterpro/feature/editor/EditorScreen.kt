@@ -48,12 +48,14 @@ fun EditorScreen(
     ) { uri -> uri?.let(viewModel::importFromUri) }
 
     val importFailedFmt = stringResource(R.string.import_failed)
+    val pasteEmpty = stringResource(R.string.paste_empty)
     LaunchedEffect(Unit) {
         viewModel.navEvents.collect { event ->
             when (event) {
                 is EditorViewModel.Event.Saved -> onBack()
                 is EditorViewModel.Event.ImportFailed ->
                     snackbarHostState.showSnackbar(importFailedFmt.format(event.reason))
+                EditorViewModel.Event.PasteEmpty -> snackbarHostState.showSnackbar(pasteEmpty)
             }
         }
     }
@@ -81,6 +83,9 @@ fun EditorScreen(
                             )
                         },
                     ) { Text(stringResource(R.string.import_action)) }
+                    TextButton(onClick = viewModel::pasteFromClipboard) {
+                        Text(stringResource(R.string.paste_action))
+                    }
                     IconButton(onClick = viewModel::save, enabled = state.canSave) {
                         Icon(Icons.Default.Done, contentDescription = stringResource(R.string.save))
                     }

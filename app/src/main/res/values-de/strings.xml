@@ -30,6 +30,8 @@
 
     <string name="editor_title">Editor</string>
     <string name="import_action">Import</string>
+    <string name="paste_action">Einfügen</string>
+    <string name="paste_empty">Die Zwischenablage ist leer</string>
     <string name="title_hint">Titel</string>
     <string name="body_hint">Text. Tags: [PAUSE 3 s], [BESCHLEUNIGEN], [VERLANGSAMEN]</string>
     <string name="err_open_file">Datei konnte nicht geöffnet werden</string>

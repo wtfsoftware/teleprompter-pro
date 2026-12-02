@@ -31,6 +31,8 @@
 
     <string name="editor_title">Редактор</string>
     <string name="import_action">Импорт</string>
+    <string name="paste_action">Вставить</string>
+    <string name="paste_empty">Буфер обмена пуст</string>
     <string name="title_hint">Заголовок</string>
     <string name="body_hint">Текст. Теги: [ПАУЗА 3с], [УСКОРИТЬ], [ЗАМЕДЛИТЬ]</string>
     <string name="err_open_file">не удалось открыть файл</string>

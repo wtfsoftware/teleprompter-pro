@@ -1,5 +1,6 @@
 package com.teleprompterpro.feature.editor
 
+import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
@@ -39,6 +40,7 @@ class EditorViewModel @Inject constructor(
     sealed interface Event {
         data class Saved(val id: Long) : Event
         data class ImportFailed(val reason: String) : Event
+        data object PasteEmpty : Event
     }
 
     private val _state = MutableStateFlow(UiState())
@@ -75,6 +77,13 @@ class EditorViewModel @Inject constructor(
     fun onImportText(text: String) = update { current ->
         val body = if (current.body.isBlank()) text else current.body + "\n\n" + text
         current.copy(body = body, title = current.title.ifBlank { deriveTitle(body) })
+    }
+
+    fun pasteFromClipboard() {
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+        if (text.isEmpty()) events.trySend(Event.PasteEmpty) else onImportText(text)
     }
 
     fun importFromUri(uri: Uri) {
