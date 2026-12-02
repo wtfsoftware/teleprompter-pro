@@ -1,0 +1,8 @@
+Buen día hoy hablamos del teleprompter
+El texto se desliza suavemente por la pantalla
+El lector mira a la cámara y no pierde la línea
+La velocidad de lectura se puede cambiar en cualquier momento
+El seguimiento por voz sigue el discurso automáticamente
+Tres segundos de silencio pausan el desplazamiento
+Los términos del glosario se reconocen mejor
+Gracias por su atención con esto termina el programa

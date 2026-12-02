@@ -1,0 +1,8 @@
+Bonjour aujourd'hui nous parlons du prompteur
+Le texte défile en douceur sur l'écran
+Le lecteur regarde la caméra et ne perd jamais la ligne
+La vitesse de lecture peut être réglée à tout moment
+Le suivi vocal suit le discours automatiquement
+Trois secondes de silence mettent le défilement en pause
+Les termes du glossaire sont mieux reconnus
+Merci de votre attention cela termine notre émission

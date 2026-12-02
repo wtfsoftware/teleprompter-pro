@@ -21,7 +21,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES_DIR = os.path.join(REPO, "domain", "src", "test", "resources", "voice")
-VOICES = {"ru": "ru-RU-SvetlanaNeural", "en": "en-US-AriaNeural"}
+VOICES = {
+    "ru": "ru-RU-SvetlanaNeural",
+    "en": "en-US-AriaNeural",
+    "es": "es-ES-AlvaroNeural",
+    "fr": "fr-FR-YvetteNeural",
+    "de": "de-DE-TanjaNeural",
+    "zh": "zh-CN-XiaoxiaoNeural",
+}
 
 
 async def speak_all(lang: str, segments):

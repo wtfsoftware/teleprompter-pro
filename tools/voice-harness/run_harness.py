@@ -33,6 +33,9 @@ SR = 16_000
 FRAME = 1_600  # 100 ms, as SherpaAsr.FrameSamples
 VOICE_RMS = 0.01
 GAP_S = 1.3  # natural sentence pause; voiced gaps (plus edge-tts soft edges) must stay under SilencePauseMs (3 s)
+# es (kroko-es) fired no endpoint at 1.3 s — below rule2's 1.4 s trailing silence, the whole
+# paragraph merged into one hypothesis; 1.7 s lets endpoints fire per sentence, still < 3 s.
+GAP_BY_LANG = {"es": 1.7, "fr": 1.7, "de": 1.7, "zh": 1.7}
 TAIL_S = 4.0  # > SilencePauseMs (3 s) so the trailing auto-pause condition is in the data
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -111,10 +114,10 @@ def similarity(a: str, b: str) -> float:
 
 
 def trim_edges(data: np.ndarray, pad_s: float = 0.05) -> np.ndarray:
-    """Cut leading/trailing SILENCE (threshold 10x under the app's voiced gate, so soft
-    sentence tails survive) — edge-tts pads each clip, and untrimmed padding fakes 3+ s
-    mid-text gaps that a reader never makes."""
-    gate = VOICE_RMS / 10.0
+    """Cut leading/trailing silence at the tracker's own voiced gate (SherpaAsr RMS 0.01):
+    edge-tts pads each clip and its sub-gate soft tails would count as silence in the
+    fixture, inflating inter-sentence gaps past SilencePauseMs (3 s) that a reader never makes."""
+    gate = VOICE_RMS
     rms = lambda x: math.sqrt(float(np.dot(x, x)) / len(x))
     step = int(0.01 * SR)  # 10 ms blocks
     start = 0
@@ -128,6 +131,7 @@ def trim_edges(data: np.ndarray, pad_s: float = 0.05) -> np.ndarray:
 
 
 def assemble_stream(lang: str):
+    gap = GAP_BY_LANG.get(lang, GAP_S)
     d = os.path.join(FIXTURES_ROOT, lang)
     parts = []
     for f in sorted(os.listdir(d)):
@@ -139,14 +143,14 @@ def assemble_stream(lang: str):
             x = np.linspace(0, len(data) - 1, int(round(len(data) * SR / rate)))
             data = np.interp(x, np.arange(len(data)), data).astype(np.float32)
         parts.append(trim_edges(data))
-        parts.append(np.zeros(int(GAP_S * SR), np.float32))
+        parts.append(np.zeros(int(gap * SR), np.float32))
     parts.append(np.zeros(int(TAIL_S * SR), np.float32))
     return np.concatenate(parts)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", required=True, choices=["ru", "en"])
+    ap.add_argument("--lang", choices=["ru", "en", "es", "fr", "de", "zh"], required=True)
     args = ap.parse_args()
 
     _, _, needs_bpe = manifest_entry(args.lang)

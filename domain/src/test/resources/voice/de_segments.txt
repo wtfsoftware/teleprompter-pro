@@ -1,0 +1,8 @@
+Guten Tag heute sprechen wir über den Teleprompter
+Der Text läuft gleichmäßig über den Bildschirm
+Der Leser schaut in die Kamera und verliert die Zeile nicht
+Die Lesegeschwindigkeit kann jederzeit angepasst werden
+Die Sprachverfolgung folgt dem Vortrag automatisch
+Drei Sekunden Stille pausieren das Scrollen
+Begriffe aus dem Glossar werden besser erkannt
+Vielen Dank für Ihre Aufmerksamkeit damit endet die Sendung

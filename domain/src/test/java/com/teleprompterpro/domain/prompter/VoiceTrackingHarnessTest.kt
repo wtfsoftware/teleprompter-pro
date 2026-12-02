@@ -44,16 +44,17 @@ class VoiceTrackingHarnessTest {
         assertTrue("оценка темпа в правдоподобной полосе: $wpm", wpm != null && wpm in 50..300)
     }
 
-    @Test
-    fun russianSpeechTracksEverySegmentInOrder() = assertFullTracking("ru")
+    private val langs = listOf("ru", "en", "es", "fr", "de", "zh")
 
     @Test
-    fun englishSpeechTracksEverySegmentInOrder() = assertFullTracking("en")
+    fun speechTracksEverySegmentInOrder() {
+        for (lang in langs) assertFullTracking(lang)
+    }
 
     /** Тишина >= SilencePauseMs (3 с) после последней речи — условие авто-паузы §4. */
     @Test
     fun trailingSilenceReachesAutoPauseCondition() {
-        for (lang in listOf("ru", "en")) {
+        for (lang in langs) {
             val (_, events) = load(lang)
             val lastVoiced = checkNotNull(events.lastOrNull { it.voiced }) { "$lang: нет речи в фикстуре" }
             val trailing = events.last().ms - lastVoiced.ms
@@ -61,22 +62,26 @@ class VoiceTrackingHarnessTest {
         }
     }
 
-    /** Межфразовые паузы живой читки (1.6 с) НЕ должны ложно триггерить авто-паузу. */
+    /** Межфразовые паузы живой читки (1.3..1.7 с) НЕ должны ложно триггерить авто-паузу. */
     @Test
     fun interSentenceGapsNeverReachAutoPauseCondition() {
-        for (lang in listOf("ru", "en")) {
+        for (lang in langs) {
             val (_, events) = load(lang)
             val lastVoicedMs = checkNotNull(events.lastOrNull { it.voiced }).ms
-            var maxMidGap = 0L
-            var lastVoiced = 0L
+            // Мерка — длительность блока тишины (flip voiced=1 -> voiced=0 -> voiced=1),
+            // как в живом аудио; события гипотез идут всплесками, разрывы между
+            // voiced-событиями внутри речи эту длительность завышают.
+            var maxSilence = 0L
+            var silenceStart = -1L
             for (e in events) {
                 if (e.ms >= lastVoicedMs) break
-                if (e.voiced) {
-                    maxMidGap = maxOf(maxMidGap, e.ms - lastVoiced)
-                    lastVoiced = e.ms
+                if (!e.voiced && silenceStart < 0) silenceStart = e.ms
+                if (e.voiced && silenceStart >= 0) {
+                    maxSilence = maxOf(maxSilence, e.ms - silenceStart)
+                    silenceStart = -1
                 }
             }
-            assertTrue("$lang: пауза внутри текста ${maxMidGap}мс не должна достигать 3 с", maxMidGap < 3_000)
+            assertTrue("$lang: пауза внутри текста ${maxSilence}мс не должна достигать 3 с", maxSilence < 3_000)
         }
     }
 }
