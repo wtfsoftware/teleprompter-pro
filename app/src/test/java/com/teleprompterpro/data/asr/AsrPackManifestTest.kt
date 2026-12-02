@@ -9,8 +9,18 @@ class AsrPackManifestTest {
     fun `every pack has a real sha256 and positive size`() {
         for (pack in AsrPackManifest.packs) {
             assertEquals("sha256 of ${pack.lang} must be 64 hex chars", true, pack.sha256.matches(Regex("^[0-9a-f]{64}$")))
+            // Тот же предикат, что требует download(): sha с буквами обязана проходить
+            // (e2e на планшете: count(isDigit)==64 отклонял любой реальный sha256).
+            assertEquals("download predicate must accept hex sha of ${pack.lang}", true, AsrPackManifest.Sha256Hex.matches(pack.sha256))
             assertEquals("size of ${pack.lang} must be pinned", true, pack.sizeBytes > 1_000_000L)
         }
+    }
+
+    @Test
+    fun `sha256 predicate rejects incomplete values`() {
+        assertEquals(false, AsrPackManifest.Sha256Hex.matches("66f9c830"))
+        assertEquals(false, AsrPackManifest.Sha256Hex.matches(""))
+        assertEquals(false, AsrPackManifest.Sha256Hex.matches("g".repeat(64)))
     }
 
     @Test

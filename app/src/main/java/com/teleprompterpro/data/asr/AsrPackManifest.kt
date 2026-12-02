@@ -26,6 +26,9 @@ data class AsrPack(
 
 object AsrPackManifest {
 
+    // Один предикат целости sha256 для манифеста (тест) и download(): два места — разойдутся.
+    internal val Sha256Hex = Regex("^[0-9a-f]{64}$")
+
     // sizeBytes/sha256 пинит скрипт сборки пакетов (tools/build-asr-packs.ps1):
     // RU — модель из прежних assets, EN/ES/FR/DE — Kroko-2025, ZH — zipformer-14M.
     val packs: List<AsrPack> = listOf(

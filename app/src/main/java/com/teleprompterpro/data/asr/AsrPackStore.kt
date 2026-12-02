@@ -83,7 +83,7 @@ class AsrPackStore @Inject constructor(
     }
 
     private fun download(pack: AsrPack, into: File, onProgress: (Float) -> Unit) {
-        require(pack.sha256.count { it.isDigit() } == 64) { "manifest incomplete for ${pack.lang}" }
+        require(AsrPackManifest.Sha256Hex.matches(pack.sha256)) { "manifest incomplete for ${pack.lang}" }
         val conn = URI(pack.url).toURL().openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 30_000
