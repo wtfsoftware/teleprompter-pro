@@ -39,7 +39,7 @@ beam-splitter стекло), плавающее окно поверх прило
 Сценарии и редактор:
 - plain text + управляющие теги `[ПАУЗА 3с]`, `[УСКОРИТЬ]`, `[ЗАМЕДЛИТЬ]`
   (распознаются эквиваленты на 6 языках интерфейса: EN/ES/FR/DE/ZH, парсер `ParseTags`);
-- папки, поиск по всем сценариям (Room FTS4);
+- папки, поиск по всем сценариям (Room FTS5: title+body, bm25-ранжирование, префиксный);
 - импорт `.txt`/`.md`/`.docx` + приём через share-интент и буфер обмена
   (docx — мини-парсер: zip → `word/document.xml` → текст абзацев, без POI).
 
@@ -77,8 +77,10 @@ beam-splitter стекло), плавающее окно поверх прило
 - MVI: на экран — один иммутабельный `data class State` + события; Compose не знает
   про репозитории.
 - DI: Hilt.
-- Room: `Script` (title, plain-text body с тегами, lastSegmentIndex), `Folder`, FTS4-индекс
-  по body. Истории версий нет.
+- Room: `Script` (title, plain-text body с тегами, lastSegmentIndex), `Folder`, FTS5-индекс
+  title+body (аннотации FTS5 в Room нет — external-content таблица и триггеры синхронизации
+  заданы ручным SQL в `data/db/Migrations.kt`, `tokenize=unicode61 remove_diacritics 2`,
+  `prefix='2 3'`; миграция схемы v1→v2). Истории версий нет.
 - Preferences DataStore (**не Proto**): настройки, профили, словарь терминов, маппинг клавиш.
 - ASR: **Sherpa-ONNX v2.0.3, вендоринг** (Maven Central артефактов нет): 2 .so из релизного
   `sherpa-onnx-vX-android.tar.bz2` в `app/src/main/jniLibs/arm64-v8a/` + 5 файлов официальных

@@ -7,15 +7,15 @@ import org.junit.Test
 class FtsQueryTest {
 
     @Test
-    fun `tokens become quoted exact phrases`() {
-        // Точные токены: на ROM планшета префиксный '*' после кавычки игнорируется (проверено e2e).
-        assertEquals("\"привет\" \"мир\"", FtsQuery.build("привет мир"))
+    fun `tokens become quoted prefix phrases`() {
+        // FTS5: "tok"* — префиксный поиск (на старом FTS4 ROM молча игнорировал '*').
+        assertEquals("\"привет\"* \"мир\"*", FtsQuery.build("привет мир"))
     }
 
     @Test
     fun `fts operators are neutralized by quoting`() {
-        assertEquals("\"мир\" \"OR\" \"зло\"", FtsQuery.build("мир OR зло"))
-        assertEquals("\"слово\"", FtsQuery.build("\"слово\""))
+        assertEquals("\"мир\"* \"OR\"* \"зло\"*", FtsQuery.build("мир OR зло"))
+        assertEquals("\"слово\"*", FtsQuery.build("\"слово\""))
     }
 
     @Test

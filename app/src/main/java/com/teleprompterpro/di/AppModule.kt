@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import com.teleprompterpro.data.db.AppDatabase
 import com.teleprompterpro.data.db.FolderDao
+import com.teleprompterpro.data.db.Fts5Migration
 import com.teleprompterpro.data.db.ScriptDao
 import com.teleprompterpro.data.repository.FolderRepositoryImpl
 import com.teleprompterpro.data.repository.ScriptRepositoryImpl
@@ -28,7 +29,9 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "teleprompter.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "teleprompter.db")
+            .addMigrations(Fts5Migration)
+            .build()
 
     @Provides
     fun provideScriptDao(db: AppDatabase): ScriptDao = db.scriptDao()

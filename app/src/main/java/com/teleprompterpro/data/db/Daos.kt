@@ -47,18 +47,17 @@ interface ScriptDao {
     suspend fun setFolder(id: Long, folderId: Long?, now: Long)
 
     /**
-     * FTS4: сортировки `rank` как в FTS5 здесь нет (краш «no such column: rank» на планшете),
-     * а идиома rank=matchinfo требует опции таблицы rank=matchinfo, которую Room задать не умеет.
-     * Порядок результатов — updatedAt, как в основном списке. Room не видит JOIN c fts в @Query,
-     * поэтому запрос сырой, с параметром MATCH (вход санитизирован FtsQuery.build).
+     * FTS5 external-content: ранжирование bm25 (title весит больше body), префиксный
+     * поиск поддерживает сама таблица (prefix='2 3'). Room не видит JOIN с fts-таблицей
+     * в @Query, поэтому запрос сырой, с параметром MATCH (вход санитизирован FtsQuery.build).
      */
     @RawQuery
     suspend fun searchRaw(supportQuery: SupportSQLiteQuery): List<ScriptEntity>
 
     suspend fun search(query: String): List<ScriptEntity> = searchRaw(
         SimpleSQLiteQuery(
-            "SELECT s.* FROM scripts s JOIN scripts_fts f ON s.id = f.rowid" +
-                " WHERE scripts_fts MATCH ? ORDER BY s.updatedAt DESC",
+            "SELECT s.* FROM scripts_fts f JOIN scripts s ON s.id = f.rowid" +
+                " WHERE scripts_fts MATCH ? ORDER BY bm25(scripts_fts, 5.0, 1.0) LIMIT 100",
             arrayOf<Any>(query),
         ),
     )
