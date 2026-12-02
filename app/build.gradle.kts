@@ -1,6 +1,6 @@
 import java.util.Properties
 
-val appVersion = "1.1.1"
+val appVersion = "1.1.2"
 
 plugins {
     alias(libs.plugins.android.application)
@@ -36,7 +36,7 @@ android {
         applicationId = "com.teleprompterpro"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
+        versionCode = 6
         versionName = appVersion
     }
 
