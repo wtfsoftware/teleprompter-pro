@@ -16,6 +16,8 @@
 # shortcut: fixture speech is neural TTS (edge-tts) with an emulated live reader — per-
 # sentence tempo drift (make_fixtures.py) and uneven pauses here; upgrade to real
 # recordings when the user provides them (pipeline proof is identical).
+# Do NOT add a room-noise floor: gaussian RMS 0.0015 (10x under the voiced gate) broke
+# endpointing in 5 of 6 shipped models — whole paragraphs merged into one hypothesis (02.12).
 
 import argparse
 import math
