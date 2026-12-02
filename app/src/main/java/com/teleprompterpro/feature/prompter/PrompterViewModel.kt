@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.teleprompterpro.R
 import com.teleprompterpro.data.asr.AsrEvent
 import com.teleprompterpro.data.asr.SherpaAsr
+import com.teleprompterpro.data.asr.resolveAsrLang
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.data.webremote.WebRemoteServer
 import com.teleprompterpro.domain.control.KeyAction
@@ -82,6 +83,7 @@ class PrompterViewModel @Inject constructor(
     private var activeIndex = 0
 
     private var glossary = emptyList<String>()
+    private var asrLang = "ru"
     private var tracker: SegmentTracker? = null
     private var voiceJob: Job? = null
     private var lastVoiceMs = 0L
@@ -102,6 +104,11 @@ class PrompterViewModel @Inject constructor(
             val segments = script?.let { ParseTags.parse(it.body) }.orEmpty()
             glossary = settings.glossary
             keyMap = settings.keyMap
+            val locales = context.resources.configuration.locales
+            asrLang = resolveAsrLang(
+                settings.asrLang,
+                (0 until locales.size()).map { locales[it].language },
+            )
             settingsStore.setLastScript(scriptId)
             wordsFrom = IntArray(segments.size + 1).also { sums ->
                 for (i in segments.lastIndex downTo 0) {
@@ -191,7 +198,7 @@ class PrompterViewModel @Inject constructor(
         lastVoiceMs = 0L
         _state.update { it.copy(voiceOn = true, voiceStatus = null) }
         voiceJob = viewModelScope.launch {
-            asr.start(glossary).collect { event ->
+            asr.start(asrLang, glossary).collect { event ->
                 when (event) {
                     is AsrEvent.Failure -> {
                         _state.update { it.copy(voiceOn = false, voiceStatus = context.getString(R.string.voice_unavailable, event.cause)) }

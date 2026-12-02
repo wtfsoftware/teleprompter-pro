@@ -68,6 +68,13 @@
     <string name="save_profiles">Profile speichern</string>
     <string name="glossary_hint">Begriffsliste (eine pro Zeile)</string>
     <string name="save_glossary">Wörterbuch speichern</string>
+    <string name="packs_title">Sprachmodelle</string>
+    <string name="packs_hint">Laden Sie die benötigte Sprache herunter — Modelle sind nicht in der App enthalten</string>
+    <string name="pack_download">Herunterladen</string>
+    <string name="pack_delete">Löschen</string>
+    <string name="pack_size_mb">%.1f MB</string>
+    <string name="pack_download_failed">Download fehlgeschlagen: %1$s</string>
+    <string name="asr_pack_missing">Sprachmodell nicht heruntergeladen — in den Einstellungen laden</string>
     <string name="remote_bt_title">Fernbedienung (BT-HID-Taste)</string>
     <string name="reset_keys">Tasten zurücksetzen</string>
     <string name="backup_title">Sicherung</string>

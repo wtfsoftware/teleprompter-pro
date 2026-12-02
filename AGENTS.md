@@ -85,10 +85,12 @@ beam-splitter стекло), плавающее окно поверх прило
 - ASR: **Sherpa-ONNX v2.0.3, вендоринг** (Maven Central артефактов нет): 2 .so из релизного
   `sherpa-onnx-vX-android.tar.bz2` в `app/src/main/jniLibs/arm64-v8a/` + 5 файлов официальных
   Kotlin-биндингов (`sherpa-onnx/kotlin-api/`) в `app/src/main/java/com/k2fsa/sherpa/onnx/`;
-  апгрейд — перекачать с нового тега, биндинги не править. Модель streaming-zipformer-small-ru
-  int8 (~28MB) закоммичена в `app/src/main/assets/asr/`, грузится из assets без копирования.
+  апгрейд — перекачать с нового тега, биндинги не править. **Языковые модели в APK не лежат**
+  (v1.1): пакеты 6 языков (ru/en/es/fr/de/zh, стриминговый zipformer, int8 где есть) догружаются
+  по требованию из GitHub-релиза `asr-models-v1` (`AsrPackManifest`/`AsrPackStore`: sha256,
+  атомарная публикация, `filesDir/asr/<lang>`); сборка пакетов — `tools/build-asr-packs.ps1`.
   Инференс и fuzzy match — только вне Main (`Dispatchers.Default` или выделенный поток).
-  Vosk не рассматривать (maintenance стагнирует).
+  Vosk как ASR-движок не рассматривать (maintenance стагнирует).
 - Веб-пульт: Ktor server **CIO** (не Netty — на Android не работает), слушает LAN-интерфейс,
   обязательная проверка токена на каждом запросе.
 

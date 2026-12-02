@@ -24,9 +24,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -52,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teleprompterpro.R
+import com.teleprompterpro.data.asr.AsrPackManifest
+import com.teleprompterpro.data.asr.PackState
 import com.teleprompterpro.domain.control.KeyAction
 import com.teleprompterpro.domain.model.MirrorMode
 import kotlin.math.roundToInt
@@ -184,6 +188,40 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedButton(onClick = viewModel::saveGlossary) { Text(stringResource(R.string.save_glossary)) }
+
+            Text(stringResource(R.string.packs_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.packs_hint), style = MaterialTheme.typography.bodySmall)
+            AsrPackManifest.packs.forEach { pack ->
+                val packState = state.packStates[pack.lang] ?: PackState.NotInstalled
+                val installed = packState == PackState.Installed
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = installed && state.asrLang == pack.lang,
+                        enabled = installed,
+                        onClick = { viewModel.selectAsrLang(pack.lang) },
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(pack.nativeName)
+                        Text(
+                            stringResource(R.string.pack_size_mb, pack.sizeBytes / 1_048_576.0),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    when (packState) {
+                        PackState.NotInstalled -> TextButton(onClick = { viewModel.downloadPack(pack.lang) }) {
+                            Text(stringResource(R.string.pack_download))
+                        }
+                        PackState.Downloading -> LinearProgressIndicator(
+                            progress = { state.packProgress?.takeIf { it.first == pack.lang }?.second ?: 0f },
+                            modifier = Modifier.fillMaxWidth(0.4f),
+                        )
+                        PackState.Installed -> IconButton(onClick = { viewModel.deletePack(pack.lang) }) {
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.pack_delete))
+                        }
+                    }
+                }
+            }
 
             Text(stringResource(R.string.remote_bt_title), style = MaterialTheme.typography.titleMedium)
             KeyAction.entries.forEach { action ->

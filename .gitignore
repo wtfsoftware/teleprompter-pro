@@ -16,3 +16,4 @@ replay_pid*.log
 keystore.properties
 /keystore/
 *.jks
+/dist/

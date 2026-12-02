@@ -69,6 +69,13 @@
     <string name="save_profiles">Save profiles</string>
     <string name="glossary_hint">Term glossary (one per line)</string>
     <string name="save_glossary">Save glossary</string>
+    <string name="packs_title">Voice models</string>
+    <string name="packs_hint">Download the language you need — models are not shipped in the app</string>
+    <string name="pack_download">Download</string>
+    <string name="pack_delete">Delete</string>
+    <string name="pack_size_mb">%.1f MB</string>
+    <string name="pack_download_failed">Download failed: %1$s</string>
+    <string name="asr_pack_missing">language model not downloaded — get it in Settings</string>
     <string name="remote_bt_title">Remote (BT-HID key)</string>
     <string name="reset_keys">Reset keys</string>
     <string name="backup_title">Backup</string>

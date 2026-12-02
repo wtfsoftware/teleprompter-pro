@@ -68,6 +68,13 @@
     <string name="save_profiles">Enregistrer les profils</string>
     <string name="glossary_hint">Glossaire (un par ligne)</string>
     <string name="save_glossary">Enregistrer le glossaire</string>
+    <string name="packs_title">Modèles vocaux</string>
+    <string name="packs_hint">Téléchargez la langue nécessaire — les modèles ne sont pas inclus dans l\'app</string>
+    <string name="pack_download">Télécharger</string>
+    <string name="pack_delete">Supprimer</string>
+    <string name="pack_size_mb">%.1f MB</string>
+    <string name="pack_download_failed">Échec du téléchargement : %1$s</string>
+    <string name="asr_pack_missing">modèle de langue non téléchargé — obtenez-le dans les Paramètres</string>
     <string name="remote_bt_title">Télécommande (touche BT-HID)</string>
     <string name="reset_keys">Réinitialiser les touches</string>
     <string name="backup_title">Sauvegarde</string>

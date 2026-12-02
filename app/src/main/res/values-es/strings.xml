@@ -68,6 +68,13 @@
     <string name="save_profiles">Guardar perfiles</string>
     <string name="glossary_hint">Glosario (uno por línea)</string>
     <string name="save_glossary">Guardar glosario</string>
+    <string name="packs_title">Modelos de voz</string>
+    <string name="packs_hint">Descarga el idioma que necesitas — los modelos no vienen en la app</string>
+    <string name="pack_download">Descargar</string>
+    <string name="pack_delete">Eliminar</string>
+    <string name="pack_size_mb">%.1f MB</string>
+    <string name="pack_download_failed">Descarga fallida: %1$s</string>
+    <string name="asr_pack_missing">modelo de idioma no descargado — consíguelo en Ajustes</string>
     <string name="remote_bt_title">Mando (tecla BT-HID)</string>
     <string name="reset_keys">Restablecer teclas</string>
     <string name="backup_title">Copia de seguridad</string>

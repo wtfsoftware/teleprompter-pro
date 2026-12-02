@@ -69,6 +69,13 @@
     <string name="save_profiles">Сохранить профили</string>
     <string name="glossary_hint">Словарь терминов (по одному в строке)</string>
     <string name="save_glossary">Сохранить словарь</string>
+    <string name="packs_title">Голосовые модели</string>
+    <string name="packs_hint">Скачайте нужный язык — модели не входят в приложение</string>
+    <string name="pack_download">Скачать</string>
+    <string name="pack_delete">Удалить</string>
+    <string name="pack_size_mb">%.1f MB</string>
+    <string name="pack_download_failed">Скачивание не удалось: %1$s</string>
+    <string name="asr_pack_missing">модель языка не скачана — загрузите в настройках</string>
     <string name="remote_bt_title">Пульт (клавиша BT-HID)</string>
     <string name="reset_keys">Сбросить клавиши</string>
     <string name="backup_title">Резервная копия</string>

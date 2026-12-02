@@ -60,7 +60,8 @@ features work.
 2. Open the prompter: speed from the profile WPM, focus line, mirror and
    inversion in the profile panel, resume from the last position.
 3. "Read in glass" — a floating window above any app.
-4. MIC — offline voice tracking (RU streaming model, ~28 MB from assets);
+4. MIC — offline voice tracking; download the language model you need
+   (RU/EN/ES/FR/DE/ZH) in Settings, nothing is shipped in the APK;
    the term glossary is configured in settings.
 5. Web remote: settings → web remote → QR code (same Wi-Fi); the panel does
    play/pause, speed, restart, jump to segment. Script text is never sent to

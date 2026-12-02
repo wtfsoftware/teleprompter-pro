@@ -26,6 +26,8 @@ data class AppSettings(
     val keyMap: Map<KeyAction, Int> = com.teleprompterpro.domain.control.defaultKeyMap,
     /** Переопределение профиля по сценарию: id сценария -> имя профиля. */
     val scriptProfiles: Map<Long, String> = emptyMap(),
+    /** Язык голосового режима (из загружаемых пакетов); null — авто по языку устройства. */
+    val asrLang: String? = null,
 )
 
 /**
@@ -57,6 +59,7 @@ class SettingsStore @Inject constructor(
                 .toList(),
             keyMap = KeyMapCodec.decode(prefs[KEY_KEYMAP]),
             scriptProfiles = decodeScriptProfiles(prefs[KEY_SCRIPT_PROFILES]),
+            asrLang = prefs[KEY_ASR_LANG],
         )
     }
 
@@ -75,6 +78,12 @@ class SettingsStore @Inject constructor(
 
     suspend fun setKeyMap(map: Map<KeyAction, Int>) {
         dataStore.edit { it[KEY_KEYMAP] = KeyMapCodec.encode(map) }
+    }
+
+    suspend fun setAsrLang(lang: String?) {
+        dataStore.edit { prefs ->
+            if (lang == null) prefs.remove(KEY_ASR_LANG) else prefs[KEY_ASR_LANG] = lang
+        }
     }
 
     suspend fun setScriptProfile(scriptId: Long, profileName: String) {
@@ -97,6 +106,7 @@ class SettingsStore @Inject constructor(
         val KEY_GLOSSARY = stringPreferencesKey("glossary")
         val KEY_KEYMAP = stringPreferencesKey("keyMap")
         val KEY_SCRIPT_PROFILES = stringPreferencesKey("scriptProfiles")
+        val KEY_ASR_LANG = stringPreferencesKey("asrLang")
         val KEY_LAST_SCRIPT = longPreferencesKey("lastScript")
     }
 }

@@ -5,6 +5,10 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teleprompterpro.R
+import com.teleprompterpro.data.asr.AsrPackManifest
+import com.teleprompterpro.data.asr.AsrPackStore
+import com.teleprompterpro.data.asr.PackState
+import com.teleprompterpro.data.asr.resolveAsrLang
 import com.teleprompterpro.data.backup.Backup
 import com.teleprompterpro.data.settings.SettingsStore
 import com.teleprompterpro.domain.control.KeyAction
@@ -27,6 +31,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val store: SettingsStore,
     private val library: ScriptRepository,
+    private val packs: AsrPackStore,
     @ApplicationContext private val app: Context,
 ) : ViewModel() {
 
@@ -39,6 +44,10 @@ class SettingsViewModel @Inject constructor(
         val savedMessage: String? = null,
         /** Готовые байты zip — экран открывает SAF «Сохранить как» и забирает их. */
         val pendingExport: ByteArray? = null,
+        /** Активный язык голоса (сохранённый или авто по языку устройства). */
+        val asrLang: String = "ru",
+        val packStates: Map<String, PackState> = emptyMap(),
+        val packProgress: Pair<String, Float>? = null,
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -55,7 +64,50 @@ class SettingsViewModel @Inject constructor(
                 }.coerceAtLeast(0),
                 glossaryText = settings.glossary.joinToString("\n"),
                 keyMap = settings.keyMap,
+                asrLang = resolveAsrLang(settings.asrLang, deviceLanguages()),
             )
+        }
+        viewModelScope.launch {
+            packs.states.collect { s -> _state.update { it.copy(packStates = s) } }
+        }
+        _state.update { s ->
+            s.copy(packStates = AsrPackManifest.packs.associate { p -> p.lang to packs.stateOf(p) })
+        }
+        viewModelScope.launch {
+            packs.progress.collect { p -> _state.update { it.copy(packProgress = p) } }
+        }
+    }
+
+    private fun deviceLanguages(): List<String> =
+        app.resources.configuration.locales.let { locales ->
+            (0 until locales.size()).map { locales[it].language }
+        }
+
+    fun downloadPack(lang: String) {
+        val pack = AsrPackManifest.forLang(lang) ?: return
+        viewModelScope.launch {
+            packs.install(pack).onFailure { e ->
+                _state.update { s -> s.copy(savedMessage = app.getString(R.string.pack_download_failed, e.message)) }
+            }
+        }
+    }
+
+    fun deletePack(lang: String) {
+        val pack = AsrPackManifest.forLang(lang) ?: return
+        packs.uninstall(pack)
+        // Удалили активный язык — сбрасываем выбор на авто, иначе голос заведомо нерабочий.
+        viewModelScope.launch {
+            if (_state.value.asrLang == lang) {
+                store.setAsrLang(null)
+                _state.update { it.copy(asrLang = resolveAsrLang(null, deviceLanguages())) }
+            }
+        }
+    }
+
+    fun selectAsrLang(lang: String) {
+        viewModelScope.launch {
+            store.setAsrLang(lang)
+            _state.update { it.copy(asrLang = lang) }
         }
     }
 

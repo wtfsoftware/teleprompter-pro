@@ -68,6 +68,13 @@
     <string name="save_profiles">保存方案</string>
     <string name="glossary_hint">术语词典（每行一个）</string>
     <string name="save_glossary">保存词典</string>
+    <string name="packs_title">语音模型</string>
+    <string name="packs_hint">下载所需语言 — 模型不随应用分发</string>
+    <string name="pack_download">下载</string>
+    <string name="pack_delete">删除</string>
+    <string name="pack_size_mb">%.1f MB</string>
+    <string name="pack_download_failed">下载失败：%1$s</string>
+    <string name="asr_pack_missing">语言模型未下载 — 请在设置中获取</string>
     <string name="remote_bt_title">遥控器（BT-HID 按键）</string>
     <string name="reset_keys">重置按键</string>
     <string name="backup_title">备份</string>

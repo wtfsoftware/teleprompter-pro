@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.sqrt
@@ -29,29 +30,35 @@ sealed interface AsrEvent {
 
 /**
  * Стриминговый ASR Sherpa-ONNX (§4): AudioRecord 16 кГц → декод вне Main.
- * Модель RU zipformer-transducer (int8) лежит в assets/asr; словарь терминов
- * подаётся hotwords-строкой потока (context biasing модели).
+ * Модель — догруженный языковой пакет в filesDir/asr/<lang> (AsrPackStore); словарь
+ * терминов подаётся hotwords-строкой только BPE-моделям (bias), остальным — fuzzy match.
  * shortcut: бинарные библиотеки только arm64-v8a — на x86_64-эмуляторе
  * старт вернёт Failure; добавлять ABI при подтверждённом спросе.
  */
 @Singleton
 class SherpaAsr @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val packs: AsrPackStore,
 ) {
-    fun start(glossary: List<String>): Flow<AsrEvent> = flow {
+    fun start(lang: String, glossary: List<String>): Flow<AsrEvent> = flow {
+        val pack = AsrPackManifest.forLang(lang)
+        if (pack == null || !packs.isInstalled(pack)) {
+            emit(AsrEvent.Failure(context.getString(R.string.asr_pack_missing)))
+            return@flow
+        }
+        val d = packs.dirFor(lang)
         val recognizer = try {
             OnlineRecognizer(
-                assetManager = context.assets,
                 config = OnlineRecognizerConfig(
                     modelConfig = OnlineModelConfig(
                         transducer = OnlineTransducerModelConfig(
-                            encoder = "asr/encoder.int8.onnx",
-                            decoder = "asr/decoder.onnx",
-                            joiner = "asr/joiner.int8.onnx",
+                            encoder = File(d, "encoder.onnx").absolutePath,
+                            decoder = File(d, "decoder.onnx").absolutePath,
+                            joiner = File(d, "joiner.onnx").absolutePath,
                         ),
-                        tokens = "asr/tokens.txt",
+                        tokens = File(d, "tokens.txt").absolutePath,
                         numThreads = 2,
-                        bpeVocab = "asr/bpe.model",
+                        bpeVocab = if (pack.needsBpe) File(d, "bpe.model").absolutePath else "",
                     ),
                 ),
             )
@@ -75,7 +82,8 @@ class SherpaAsr @Inject constructor(
                 emit(AsrEvent.Failure(context.getString(R.string.asr_no_mic)))
                 return@flow
             }
-            val st = recognizer.createStream(glossary.joinToString(" ") { it.trim() })
+            val hotwords = if (pack.needsBpe) glossary.joinToString(" ") { it.trim() } else ""
+            val st = recognizer.createStream(hotwords)
             stream = st
             rec.startRecording()
             val shorts = ShortArray(FrameSamples)

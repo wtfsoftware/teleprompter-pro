@@ -11,11 +11,20 @@ keep their own licenses, listed below.
 - Source: <https://github.com/k2-fsa/sherpa-onnx>
 - License: Apache License 2.0 (full text below).
 
-## ASR model: streaming-zipformer-small-ru (int8)
+## ASR language packs (downloaded, not shipped)
 
-- What: `app/src/main/assets/asr/*` (encoder/decoder/joiner/tokens/bpe).
-- Source: model collection of <https://github.com/k2-fsa/sherpa-onnx>.
-- License: the model's original license, as published with the model files.
+Since v1.1 the APK ships no acoustic models. Users download one language pack
+(`teleprompter-asr-<lang>.zip`, assembled by `tools/build-asr-packs.ps1` and hosted on
+this repository's `asr-models-v1` release):
+
+- ru — streaming-zipformer-small-ru-vosk-int8 (previously shipped in `assets/asr`);
+- en / es / fr / de — Kroko-ASR streaming zipformer 2025-08-06, community models
+  under **CC-BY-SA-4.0** (attribution: Kroko-ASR, <https://huggingface.co/Banafo/Kroko-ASR>);
+  redistributed unmodified except canonical file names;
+- zh — streaming-zipformer-zh-14M (k2-fsa/icefall model collection).
+
+- Source: model collections of <https://github.com/k2-fsa/sherpa-onnx>.
+- License: each model's original license, as published with the model files.
 
 ## Library dependencies
 
