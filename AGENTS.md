@@ -80,7 +80,12 @@ beam-splitter стекло), плавающее окно поверх прило
 - Room: `Script` (title, plain-text body с тегами, lastSegmentIndex), `Folder`, FTS5-индекс
   title+body (аннотации FTS5 в Room нет — external-content таблица и триггеры синхронизации
   заданы ручным SQL в `data/db/Migrations.kt`, `tokenize=unicode61 remove_diacritics 2`,
-  `prefix='2 3'`; миграция схемы v1→v2). Истории версий нет.
+  `prefix='2 3'`; миграция схемы v1→v2). БД открыта на **bundled SQLite**
+  (`com.osmerion.sqlite.android:sqlite-android`, фабрика `OsmerionSQLiteOpenHelperFactory`
+  в `di/AppModule`): попались vendor-ROM без FTS5 в системной SQLite (планшет Android 11,
+  «no such module: fts5») — доверять framework-библиотеке нельзя, см. ADR 0001; на свежей
+  установке FTS-таблицы создаёт колбэк `Fts5OnCreate` (onCreate миграции не вызывает).
+  Истории версий нет.
 - Preferences DataStore (**не Proto**): настройки, профили, словарь терминов, маппинг клавиш.
 - ASR: **Sherpa-ONNX v2.0.3, вендоринг** (Maven Central артефактов нет): 2 .so из релизного
   `sherpa-onnx-vX-android.tar.bz2` в `app/src/main/jniLibs/arm64-v8a/` + 5 файлов официальных
@@ -160,7 +165,7 @@ beam-splitter стекло), плавающее окно поверх прило
 ## 7. Дорожная карта (этапы последовательные, сборка после каждого)
 
 - **0:** `git init`, скаффолд Gradle-проекта (Version Catalog, wrapper из кэша, `local.properties`).
-- **1:** Hilt, Room (script/folder/FTS4/lastSegmentIndex), DataStore (настройки, профили,
+- **1:** Hilt, Room (script/folder/FTS5/lastSegmentIndex), DataStore (настройки, профили,
   словарь), AMOLED-тема, список сценариев + редактор с тегами, импорт txt/md/docx + share-интент.
 - **2:** экран суфлёра: scroll engine (WPM, смарт-пауза, теги), зеркало X/Y/XY + инверсия,
   cue marker, `displayCutout`, отсчёт 3-2-1, продолжение с позиции, таймер + прогноз.

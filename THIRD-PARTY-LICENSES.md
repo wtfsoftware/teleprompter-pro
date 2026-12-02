@@ -26,6 +26,15 @@ this repository's `asr-models-v1` release):
 - Source: model collections of <https://github.com/k2-fsa/sherpa-onnx>.
 - License: each model's original license, as published with the model files.
 
+## sqlite-android (bundled SQLite binaries)
+
+- What: Maven artifact `com.osmerion.sqlite.android:sqlite-android:0.4.0` — prebuilt
+  SQLite 3.49.2 with FTS5 (`libsqlite3x.so`), used as Room's `OpenHelperFactory`
+  because some OEM ROMs ship a framework SQLite without FTS5
+  (see [docs/adr/0001-bundled-sqlite-for-fts5.md](docs/adr/0001-bundled-sqlite-for-fts5.md)).
+- Source: <https://github.com/Osmerion/sqlite-android>
+- License: Apache License 2.0 (full text below).
+
 ## Library dependencies
 
 AndroidX, Compose Material 3, Hilt, Room, Ktor, Kotlin and the rest are
