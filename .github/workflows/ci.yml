@@ -15,6 +15,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          # Cold runs resolve every plugin over the network; a Gradle-portal hiccup
+          # failed a docs-only commit twice (compose plugin 2.4.21 "not found" while
+          # the artifact returns 200 on Central/Portal). Cached deps make CI resilient.
+          cache: gradle
 
       - uses: android-actions/setup-android@v3
         with:
